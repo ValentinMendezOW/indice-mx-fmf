@@ -119,7 +119,7 @@ window.LigaModules.commercial = window.IndiceDemoRenderer(function (tr) {
               <p class="co-delta" data-co="delta"></p>
             </section>
             <aside class="co-finance">
-              <div class="eyebrow">${tr("Supuestos editables · MXN", "Editable assumptions · MXN")}</div>
+              <div class="eyebrow">${tr("Supuestos en pesos mexicanos", "Assumptions in Mexican pesos")}</div>
               <h2>${tr("Cuenta del operador", "Operator economics")}</h2>
               <div class="co-ledger">
                 <label><span>${tr("Precio al patrocinador", "Sponsor price")}</span><span><i>$</i><input data-co-price="fee" type="number" min="0" step="any" aria-label="${tr("Precio del paquete al patrocinador en pesos", "Package price charged to the sponsor, in pesos")}"></span></label>
@@ -262,7 +262,7 @@ window.LigaModules.commercial = window.IndiceDemoRenderer(function (tr) {
                 fontWeight: 600,
                 backgroundColor: "#f5f6ed",
                 padding: [2, 4],
-                formatter: short + " · " + num(g.attendance),
+                formatter: short + ", " + num(g.attendance),
               },
             };
           }),
@@ -316,7 +316,7 @@ window.LigaModules.commercial = window.IndiceDemoRenderer(function (tr) {
                   : num(g.attendance) + tr(" entradas", " admissions")) +
                 "<br>" +
                 esc(referenceLabel()) +
-                " · " +
+                ", " +
                 esc(title(r)) +
                 ": " +
                 (r.attendance == null ? tr("Sin cifra", "No figure") : num(r.attendance))
@@ -342,7 +342,7 @@ window.LigaModules.commercial = window.IndiceDemoRenderer(function (tr) {
                 const short = window.LIGA_DATA.clubs[id]?.short || id;
                 return q("plot").clientWidth > 450 &&
                   basket.fixtures.length < 10
-                  ? "A" + index + " · " + short
+                  ? "A" + index + ", " + short
                   : "A" + index;
               },
             },
@@ -373,7 +373,7 @@ window.LigaModules.commercial = window.IndiceDemoRenderer(function (tr) {
         " / " +
         String(basket.fixtures.length).padStart(2, "0");
       q("fixture").textContent = title(g);
-      q("site").textContent = date(g.date) + " · " + g.venue + tr(" · J", " · MD") + g.round;
+      q("site").textContent = date(g.date) + ", " + g.venue + tr(", J", ", MD") + g.round;
       q("attendance").textContent =
         g.attendance == null ? tr("Sin cifra", "No figure") : num(g.attendance);
       const projected = plan.forecastMeta?.projections?.[g.id];
@@ -396,7 +396,7 @@ window.LigaModules.commercial = window.IndiceDemoRenderer(function (tr) {
       q("replacement").innerHTML = alternatives.length
         ? alternatives
             .map((r) =>
-              option(r.id, title(r) + tr(" · J", " · MD") + r.round + " · " + date(r.date)),
+              option(r.id, title(r) + tr(", J", ", MD") + r.round + ", " + date(r.date)),
             )
             .join("")
         : option("", tr("Sin reemplazo factible", "No eligible replacement"));
@@ -487,7 +487,7 @@ window.LigaModules.commercial = window.IndiceDemoRenderer(function (tr) {
           esc(title(g)) +
           "</b><small>" +
           esc(date(g.date)) +
-          " · " +
+          ", " +
           esc(g.venue) +
           "</small></td><td>" +
           num(g.attendance) +
@@ -497,7 +497,7 @@ window.LigaModules.commercial = window.IndiceDemoRenderer(function (tr) {
       q("method").innerHTML =
         "<p>" +
         esc(tournament(selection.tournament)) +
-        " · " +
+        ", " +
         num(plan.scopeCount) +
         tr(" fichas elegibles antes de excluir partidos, con ", " eligible fixtures before exclusions, with ") +
         num(plan.missingAttendance) +
@@ -517,8 +517,8 @@ window.LigaModules.commercial = window.IndiceDemoRenderer(function (tr) {
               esc(s.label) +
               "</a>",
           )
-          .join(" · ") +
-        ` ${tr("· Colaboradores de Wikipedia en español ·", "· Contributors to Spanish Wikipedia ·")} <a href="` +
+          .join(", ") +
+        `. ${tr("Tablas de los colaboradores de Wikipedia en español bajo licencia", "Tables by Spanish Wikipedia contributors licensed under")} <a href="` +
         esc(window.LIGA_HOLDOUT.license.url) +
         '" target="_blank" rel="noreferrer">' +
         esc(window.LIGA_HOLDOUT.license.name) +
@@ -761,15 +761,15 @@ window.LigaModules.commercial = window.IndiceDemoRenderer(function (tr) {
         g = byId(selected);
       return {
         title:
-          tr("Patrocinios · ", "Sponsorship · ") +
+          tr("Patrocinios, ", "Sponsorship, ") +
           tournament(selection.tournament) +
-          " · " +
+          ", " +
           stateLabel(),
         observation:
           basket.fixtures.length +
-          tr(" activaciones · ", " activations · ") +
+          tr(" activaciones, ", " activations, ") +
           basket.hostCount +
-          tr(" clubes locales · ", " home clubs · ") +
+          tr(" clubes locales, ", " home clubs, ") +
           amount(basket) +
           tr(" entradas registradas frente a ", " recorded admissions versus ") +
           amount(referenceBasket()) +

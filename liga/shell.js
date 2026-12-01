@@ -5,31 +5,27 @@
   const i18n = window.IndiceI18n, t = i18n.t;
   const descriptions = {
     race: [
-      "Clasificación · Liga MX varonil",
       "Carrera a la liguilla",
       "Sigue cada jornada y cambia un marcador. La tabla muestra quién cruza el corte de clasificación.",
     ],
     performance: [
-      "Evaluación · Liga MX varonil",
       "Rendimiento ajustado",
       "Compara los puntos de cada club con los que cabía esperar por rival y sede antes de cada partido.",
     ],
     commercial: [
-      "Comercial · Liga MX varonil",
       "Mesa de patrocinios",
       "Elige activaciones con datos anteriores al torneo. Comprueba qué asistencia tuvieron y qué precio cubriría los costos del operador.",
     ],
     archive: [
-      "Geografía · Liga MX varonil",
       "Territorio de la liga",
       "Explora los eventos por sede y contrasta la asistencia publicada de 459 partidos recientes.",
     ],
   };
   const descriptionsEn = {
-    race: ["Standings · Men’s Liga MX","Playoff race","Follow each matchday and change a score to see which clubs cross the qualification line."],
-    performance: ["Analysis · Men’s Liga MX","Adjusted club performance","Compare actual points with pre-match expectations for the opponent and venue."],
-    commercial: ["Commercial analysis · Men’s Liga MX","Sponsorship scenarios","Select activations using pre-tournament data. Compare attendance and the price that would cover the operator’s costs."],
-    archive: ["Geography · Men’s Liga MX","Venues and attendance","Explore events by venue and compare published attendance across 459 recent fixtures."]
+    race: ["Playoff race","Follow each matchday and change a score to see which clubs cross the qualification line."],
+    performance: ["Adjusted club performance","Compare actual points with pre-match expectations for the opponent and venue."],
+    commercial: ["Sponsorship scenarios","Select activations using pre-tournament data. Compare attendance and the price that would cover the operator’s costs."],
+    archive: ["Venues and attendance","Explore events by venue and compare published attendance across 459 recent fixtures."]
   };
   const routes = ["federacion","seleccion","derechos","pulse", "race", "performance", "commercial", "archive", "value", "evidence"];
   const esc = (v) =>
@@ -60,6 +56,8 @@
     } catch {}
     document.querySelector("#note-count").textContent = notes.length;
   }
+  // Earlier notebooks stored display separators in the generated finding text.
+  const noteText = value => String(value ?? "").replace(/\s+[\u00b7\u2022]\s+/g, ", ");
   function showNotes() {
     document.querySelector("#note-items").innerHTML = notes.length
       ? notes
@@ -68,11 +66,11 @@
               '<article class="note-item"><button class="note-remove" data-remove="' +
               i +
               '">' + t('Quitar','Remove') + '</button><h3>' +
-              esc(n.title) +
+              esc(noteText(n.title)) +
               "</h3><p>" +
-              esc(n.observation) +
+              esc(noteText(n.observation)) +
               "</p><small>" +
-              esc(n.method) +
+              esc(noteText(n.method)) +
               "</small></article>",
           )
           .join("")
@@ -104,10 +102,10 @@
   document.querySelector("#notes-download").onclick = () =>
     download(
       t("Indice-MX-cuaderno.txt","Indice-MX-notebook.txt"),
-      t("ÍNDICE MX · Cuaderno de trabajo","ÍNDICE MX · Working notebook") + "\n\n" +
+      t("Cuaderno de trabajo de Índice MX","Índice MX working notebook") + "\n\n" +
         notes
           .map((n) =>
-            [n.title, n.observation, n.method, n.url]
+            [noteText(n.title), noteText(n.observation), noteText(n.method), n.url]
               .filter(Boolean)
               .join("\n"),
           )
@@ -129,41 +127,27 @@
     const [name, arg] = (location.hash.slice(1) || "federacion").split("/");
     const key = routes.includes(name) ? name : "federacion";
     if (!languageChange && current === key + "/" + (arg || "")) return;
-    const withinDiagnostic = current?.startsWith("evidence/") && key === "evidence";
     if (cleanup) cleanup();
     room.innerHTML = "";
     delete room.ligaEvidence;
+    delete room.dataset.diagnosticPanel;
     current = key + "/" + (arg || "");
-    document.querySelectorAll("[data-route]").forEach((a) => {
-      if (a.dataset.route === key) a.setAttribute("aria-current", "page");
-      else a.removeAttribute("aria-current");
-    });
-    const leagueMenu = document.querySelector(".league-menu");
-    leagueMenu.open = false;
-    leagueMenu.classList.toggle("current", !!leagueMenu.querySelector('[aria-current="page"]'));
     const desc = (i18n.lang === "en" ? descriptionsEn : descriptions)[key];
     head.innerHTML = desc
-      ? '<div class="page-head"><div><div class="eyebrow">' +
-        desc[0] +
-        "</div><h1>" +
-        desc[1] +
-        "</h1></div><p>" +
-        desc[2] +
-        "</p></div>"
+      ? '<div class="page-head"><h1>' + desc[0] + '</h1><p>' + desc[1] + '</p></div>'
       : "";
     const module = window.LigaModules?.[key];
     cleanup = module?.(room, arg, {languageChange}) || null;
+    window.IndiceNavigation.select(key, room.dataset.diagnosticPanel);
     document.querySelector(".capture-row").hidden = !room.ligaEvidence;
     document.querySelector("#capture-status").textContent = "";
     const capability = {pulse:"pulse", race:"race", performance:"performance", archive:"territory", commercial:"sponsorship"}[key];
     const capabilityLink = document.querySelector("#capability-link");
     capabilityLink.hidden = !capability;
     if (capability) capabilityLink.href = "#value/" + capability;
-    if (languageChange) return;
-    if (withinDiagnostic && arg && window.matchMedia("(max-width:680px)").matches) {
-      room.querySelector(".dx-nav")?.scrollIntoView({block:"start"});
-    } else {
-      window.scrollTo(0, 0);
+    if (!languageChange) {
+      window.IndiceNavigation.close();
+      if (window.scrollY) window.scrollTo(0, 0);
     }
   }
   window.LigaNav = {
@@ -176,8 +160,7 @@
   const translated = [...document.querySelectorAll("[data-en]")].map(el => [el, el.textContent]);
   function renderChrome() {
     for (const [el, es] of translated) el.textContent = t(es, el.dataset.en);
-    document.title = t("Índice MX · Inteligencia para la FMF","Índice MX · FMF decision support");
-    document.querySelector(".route-nav").setAttribute("aria-label",t("Vistas del observatorio","Analysis workspaces"));
+    window.IndiceNavigation.render();
     document.querySelector("[data-close]").setAttribute("aria-label",t("Cerrar","Close"));
     document.querySelectorAll("[data-language]").forEach(b => b.setAttribute("aria-pressed",String(b.dataset.language===i18n.lang)));
   }
@@ -189,12 +172,6 @@
     navigate(true);
     if (notebook.open) showNotes();
     window.scrollTo(0,y);
-  });
-  const leagueMenu = document.querySelector(".league-menu");
-  leagueMenu.addEventListener("click",e=>{ if (e.target.closest("a")) leagueMenu.open=false; });
-  document.addEventListener("click",e=>{ if (!leagueMenu.contains(e.target)) leagueMenu.open=false; });
-  document.addEventListener("keydown",e=>{
-    if(e.key==="Escape" && leagueMenu.open) { leagueMenu.open=false; leagueMenu.querySelector("summary").focus(); }
   });
   window.addEventListener("hashchange", () => navigate());
   renderChrome();

@@ -45,7 +45,7 @@
       : esc(title);
   const sourceLinks = (sources) =>
     '<div class="citations">' + sources
-      .map((s) => ext(s.url, s.publisher + " · " + s.date))
+      .map((s) => ext(s.url, s.publisher + " (" + s.date + ")"))
       .join(" ") + "</div>";
   const say = (message) => {
     clearTimeout(say.timer);
@@ -62,6 +62,7 @@
     const prior = JSON.parse(localStorage.getItem(stash) || "[]");
     saved = Array.isArray(prior)
       ? prior.filter((n) => n && typeof n.title === "string")
+          .map((n) => ({ ...n, title: n.title.replace(/ [\u00b7\u2022] /g, ", ") }))
       : [];
   } catch {
     storageUnavailable = true;
@@ -82,9 +83,9 @@
   function cueButton(e, i, body, cls = "") {
     const name =
       clock(archive.clips[0].clock + e.t) +
-      " · " +
+      ", " +
       e.player +
-      " · " +
+      ", " +
       (e.goal ? "Gol" : e.label);
     return (
       '<button class="' +
@@ -131,12 +132,12 @@
       )
       .join("");
     return (
-      '<div class="opening-shell"><div class="matchbar"><div class="match-teams"><span>México</span><strong aria-label="uno a cero">1–0</strong><span>Alemania</span></div><span class="match-date">Moscú · 17 de junio de 2018</span></div>' +
+      '<div class="opening-shell"><div class="matchbar"><div class="match-teams"><span>México</span><strong aria-label="uno a cero">1–0</strong><span>Alemania</span></div><span class="match-date">Moscú, 17 de junio de 2018</span></div>' +
       '<div class="film-desk"><section class="poster" aria-label="Repetición de la jugada de gol"><div class="poster-atmosphere" aria-hidden="true"></div><div class="archive-frame" role="img" aria-label="Fotografía de archivo de Hirving Lozano durante el partido en Moscú"></div><div class="poster-copy"><h1>El gol<br>de Lozano.</h1><p>Del duelo de Herrera al remate. Siete acciones en 13.2 segundos. Detén el pase de Hernández y prueba otro destino.</p><button type="button" class="play-film" data-action="play"><i>' +
       icon("play") +
       '</i><span>Reproducir la jugada</span></button><button type="button" class="pass-entry" data-action="test-pass">Explorar el pase de gol ' +
       icon("arrow") +
-      '</button></div><span class="frame-credit">Foto de partido · D. Sadovnikov / soccer.ru</span></section>' +
+      '</button></div><span class="frame-credit">Fotografía de D. Sadovnikov (soccer.ru)</span></section>' +
       '<aside class="editor-rail"><h2>Secuencia del gol</h2><p>Elige una acción para analizarla.</p><ol class="event-queue">' +
       queue +
       "</ol></aside></div>" +
@@ -186,10 +187,10 @@
   function researchPage() {
     const stages = ["Propósito", "Acceso", "Uso documentado", "Impacto medido"];
     const paragraph = (label, text) =>
-      `<p><strong>${esc(label)}</strong> · ${esc(text)}</p>`;
+      `<p><strong>${esc(label)}</strong><br>${esc(text)}</p>`;
     const caseList = (cases, showCountry) => cases.map((c) => `
-      <details><summary>${showCountry ? esc(c.country) + " · " : ""}${esc(c.title)}</summary>
-        <p><strong>${esc(c.actor)}</strong> · ${esc(c.when)} · ${esc(stages[c.stage - 1])}</p>
+      <details><summary>${esc(c.title)}${showCountry ? " (" + esc(c.country) + ")" : ""}</summary>
+        <p><strong>${esc(c.actor)}</strong> (${esc(c.when)})<br>${esc(stages[c.stage - 1])}</p>
         <p>${esc(c.finding)}</p>
         ${paragraph("Alcance", c.boundary)}
         ${paragraph("Evidencia a solicitar", c.request)}
@@ -206,14 +207,14 @@
       </details>`).join("");
     const pilots = fieldwork.pilots.map((p) => `
       <details><summary>${esc(p.title)}</summary>
-        <p><strong>${esc(p.owner)}</strong> · ${esc(p.value)}</p>
+        <p><strong>${esc(p.owner)}</strong><br>${esc(p.value)}</p>
         <p>${esc(p.baseline)}</p><p>${esc(p.test)}</p><p>${esc(p.gate)}</p>
         ${paragraph("Control antes de ampliar", p.control)}
       </details>`).join("");
     return `<article class="reading"><div class="report-head"><h1>Diagnóstico de IA de la FMF</h1>
       <button type="button" class="shell-btn" data-action="brief">${icon("download")}Informe en PDF</button></div>
       <p class="read-intro">El CITEC conecta a clubes y selecciones. La próxima inversión depende de qué herramientas se usan en el trabajo cotidiano y qué cuesta obtener una mejora comprobable.</p>
-      <p><time datetime="2026-12-01">1 de diciembre de 2026</time> · ${mexicanCases.length} casos mexicanos · ${new Set(peerCases.map((c) => c.country)).size} federaciones de referencia</p>
+      <p>Al <time datetime="2026-12-01">1 de diciembre de 2026</time>, la revisión reúne ${mexicanCases.length} casos mexicanos y ${new Set(peerCases.map((c) => c.country)).size} federaciones de referencia.</p>
       <h2>Evidencia en México</h2>
       <p>Cada ficha identifica al responsable, la fuente y el hito que acredita. Un anuncio establece propósito. Un contrato o herramienta disponible establece acceso. Para acreditar uso se pide evidencia de trabajo realizado, y para acreditar impacto se necesita una línea base comparable.</p>
       ${caseList(mexicanCases, false)}
@@ -232,11 +233,11 @@
         (s) =>
           "<li>" +
           ext(s.url, s.title) +
-          " · " +
+          "<small>" +
           esc(s.publisher) +
-          " · " +
+          ", " +
           esc(s.date) +
-          "</li>",
+          "</small></li>",
       )
       .join("");
     return (
@@ -246,7 +247,7 @@
         "https://doi.org/10.6084/m9.figshare.c.4415000.v5",
         "Pappalardo y Massucco, Figshare",
       ) +
-      " · " +
+      ", bajo licencia " +
       ext("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0") +
       ".</p>" +
       "<h2>Atlas y asignación de rivales</h2><p>El atlas combina partidos históricos con coordenadas de sedes y cartografía incluida. La mesa de competición evalúa posibles asignaciones según las reglas y los bloques indicados en la herramienta. Cada mesa muestra sus fuentes, supuestos de distancia y alcance.</p>" +
@@ -255,14 +256,14 @@
         "https://commons.wikimedia.org/wiki/File:Ger-Mex_(10).jpg",
         "Hirving Lozano",
       ) +
-      " · " +
+      " y " +
       ext(
         "https://commons.wikimedia.org/wiki/File:Ger-Mex_(13).jpg",
         "Celebración mexicana",
       ) +
-      " · " +
+      ", bajo licencia " +
       ext("https://creativecommons.org/licenses/by-sa/3.0/", "CC BY-SA 3.0") +
-      '.</p><h2>Investigación institucional</h2><ul class="read-source-list">' +
+      '.</p><h2>Investigación institucional</h2><ul class="read-source-list" role="list">' +
       src +
       "</ul></article>"
     );
@@ -433,9 +434,9 @@
   }
   function exportBook() {
     const text =
-      '<!doctype html><html lang="es-MX"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cuaderno de sesión · Entre líneas</title><style>body{background:#fafbf8;color:#172a31;font:16px/1.55 system-ui,Arial;margin:40px auto;padding:0 22px;max-width:800px}h1{font-size:42px;line-height:1.1}h2{font-size:23px;line-height:1.25;margin:4px 0}article{border-top:1px solid #b5c6c4;padding:19px 0;break-inside:avoid}p{margin:8px 0;white-space:pre-wrap}small{color:#41575b}a{color:#126857}header{padding-bottom:18px}.saved-figure{display:block;max-width:100%;width:540px;border-radius:4px}button{padding:8px 15px}@media print{button{display:none}body{margin:0 auto}}</style><header><p>Entre líneas · Federación Mexicana de Futbol</p><h1>Cuaderno de sesión</h1><p>' +
+      '<!doctype html><html lang="es-MX"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cuaderno de sesión | Entre líneas</title><style>body{background:#fafbf8;color:#172a31;font:16px/1.55 system-ui,Arial;margin:40px auto;padding:0 22px;max-width:800px}h1{font-size:42px;line-height:1.1}h2{font-size:23px;line-height:1.25;margin:4px 0}article{border-top:1px solid #b5c6c4;padding:19px 0;break-inside:avoid}p{margin:8px 0;white-space:pre-wrap}small{color:#41575b}a{color:#126857}header{padding-bottom:18px}.saved-figure{display:block;max-width:100%;width:540px;border-radius:4px}button{padding:8px 15px}@media print{button{display:none}body{margin:0 auto}}</style><header><p>Entre líneas para la Federación Mexicana de Futbol</p><h1>Cuaderno de sesión</h1><p>' +
       esc(new Date().toLocaleDateString("es-MX", { dateStyle: "long" })) +
-      " · " +
+      "</p><p>" +
       saved.length +
       ' hallazgos</p><button onclick="window.print()">Imprimir o guardar como PDF</button></header>' +
       saved.map((n, i) => recordHTML(n, i, false)).join("") +
@@ -499,7 +500,7 @@
           diagnostico: "Diagnóstico de IA",
           fuentes: "Fuentes y método",
         }[hash] ||
-        "Estudio de futbol") + " · Entre líneas";
+        "Estudio de futbol") + " | Entre líneas";
     if (focus) main.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }

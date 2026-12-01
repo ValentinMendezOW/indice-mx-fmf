@@ -129,8 +129,8 @@ window.LigaModules.value = window.IndiceDemoRenderer(function (tr) {
             <p>${tr("La FMF puede medir margen en patrocinios de selecciones y tiempo en informes del cuerpo técnico. La clasificación y la asistencia de Liga MX ilustran decisiones de la liga, los clubes y los operadores de sede.", "FMF can measure margin on national-team sponsorships and time spent preparing coaching reports. Liga MX standings and attendance illustrate decisions made by the league, clubs and venue operators.")}</p>
           </div>
           <div class="fmv-exports">
-            <button type="button" data-fmv-pdf>${tr("Resumen ejecutivo · PDF ↓", "Executive summary · PDF ↓")}</button>
-            <button type="button" data-fmv-csv>${tr("Descargar matriz · CSV ↓", "Download matrix · CSV ↓")}</button>
+            <button type="button" data-fmv-pdf>${tr("Descargar resumen ejecutivo (PDF)", "Download executive summary (PDF)")}</button>
+            <button type="button" data-fmv-csv>${tr("Descargar matriz (CSV)", "Download matrix (CSV)")}</button>
           </div>
         </header>
         <div class="fmv-board">
@@ -190,7 +190,7 @@ window.LigaModules.value = window.IndiceDemoRenderer(function (tr) {
           <div><dt>${tr("Datos que debe controlar el equipo", "Data the team should control")}</dt><dd>${escape(selected.data)}</dd></div>
         </dl><button type="button" class="fmv-back" data-fmv-back>${tr("Elegir otra capacidad ↑", "Choose another capability ↑")}</button>`;
       plan.innerHTML = `
-        <header><div><h2 id="fmv-plan-title">${tr("Prueba de 90 días", "90-day pilot")}</h2><p>${escape(selected.name)} ${tr("· Diseño propuesto para acordar con la FMF.", "· Proposed design for discussion with FMF.")}</p></div><a href="#evidence">${tr("Consultar diagnóstico ↗", "Open diagnostic ↗")}</a></header>
+        <header><div><h2 id="fmv-plan-title">${tr("Prueba de 90 días", "90-day pilot")}</h2><p>${escape(selected.name)}. ${tr("Propuesta para revisión con la FMF.", "Proposed for review with FMF.")}</p></div><a href="#evidence">${tr("Consultar diagnóstico ↗", "Open diagnostic ↗")}</a></header>
         <ol>
           <li><div class="fmv-period">${tr("Días 1–30", "Days 1–30")}</div><h3>${tr("Medir la base", "Measure the baseline")}</h3><p>${escape(selected.baseline)}</p></li>
           <li><div class="fmv-period">${tr("Días 31–60", "Days 31–60")}</div><h3>${tr("Probar el cambio", "Test the change")}</h3><p>${escape(selected.test)}</p></li>
@@ -200,7 +200,7 @@ window.LigaModules.value = window.IndiceDemoRenderer(function (tr) {
           selected.id === "sponsorship"
             ? `<div class="fmv-rights">
           <h3>${tr("Aplicación a selecciones", "Application to national teams")}</h3>
-          <p>${tr("En 2024 la FMF anunció diez años más de patrocinio oficial de la Selección Nacional con adidas, hasta 2034. Soccer United Marketing declara derechos exclusivos en Estados Unidos para MexTour y MexTour W. Para llevar el ejercicio de Liga MX a selecciones, Comercial y Jurídico deben verificar en contrato cada activo, territorio, titular, precio y reparto.", "In 2024, FMF announced ten more years of official national-team sponsorship with adidas, through 2034. Soccer United Marketing states that it has exclusive US rights for MexTour and MexTour W. To adapt this Liga MX exercise to national teams, Commercial and Legal must verify each asset, territory, rights holder, price and split in the contracts.")} <a href="${partnershipSources.fmf}" target="_blank" rel="noopener noreferrer">${tr("FMF y adidas ↗", "FMF and adidas ↗")}</a> · <a href="${partnershipSources.sum}" target="_blank" rel="noopener noreferrer">Soccer United Marketing ↗</a></p>
+          <p>${tr("En 2024 la FMF anunció diez años más de patrocinio oficial de la Selección Nacional con adidas, hasta 2034. Soccer United Marketing declara derechos exclusivos en Estados Unidos para MexTour y MexTour W. Para llevar el ejercicio de Liga MX a selecciones, Comercial y Jurídico deben verificar en contrato cada activo, territorio, titular, precio y reparto.", "In 2024, FMF announced ten more years of official national-team sponsorship with adidas, through 2034. Soccer United Marketing states that it has exclusive US rights for MexTour and MexTour W. To adapt this Liga MX exercise to national teams, Commercial and Legal must verify each asset, territory, rights holder, price and split in the contracts.")} <a href="${partnershipSources.fmf}" target="_blank" rel="noopener noreferrer">${tr("FMF y adidas ↗", "FMF and adidas ↗")}</a>, <a href="${partnershipSources.sum}" target="_blank" rel="noopener noreferrer">Soccer United Marketing ↗</a></p>
         </div>`
             : ""
         }`;
@@ -279,7 +279,7 @@ window.LigaModules.value = window.IndiceDemoRenderer(function (tr) {
     root.addEventListener("click", handleClick);
     root.demoScenario = () => ({id:selected.id});
     root.ligaEvidence = () => ({
-      title: tr("Caso de inversión · ", "Investment case · ") + selected.name,
+      title: tr("Caso de inversión, ", "Investment case, ") + selected.name,
       observation:
         selected.decision +
         tr(" Retorno a comprobar: ", " Return to verify: ") +

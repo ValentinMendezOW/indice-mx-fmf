@@ -31,7 +31,7 @@
           (id) => '<option value="' + id + '">' + esc(name(id)) + "</option>",
         )
         .join("") +
-      `</select></label><span data-att-coverage></span></div><div class="att-grid"><section class="att-board"><div class="eyebrow">${tr("Asistencia registrada · Fase regular", "Recorded attendance · Regular season")}</div><h2>${tr("Las gradas, partido a partido", "Crowds, match by match")}</h2><p>${tr("Cada punto es un partido en casa. La marca oscura señala la mediana del club.", "Each point is a home match. The dark mark shows the club median.")}</p><div class="att-legend">` +
+      `</select></label><span data-att-coverage></span></div><div class="att-grid"><section class="att-board"><div class="eyebrow">${tr("Asistencia registrada en fase regular", "Recorded regular-season attendance")}</div><h2>${tr("Las gradas, partido a partido", "Crowds, match by match")}</h2><p>${tr("Cada punto es un partido en casa. La marca oscura señala la mediana del club.", "Each point is a home match. The dark mark shows the club median.")}</p><div class="att-legend">` +
       dataset.sources
         .map(
           (s, i) =>
@@ -52,8 +52,8 @@
             esc(s.label) +
             "</a>",
         )
-        .join(" · ") +
-      ` ${tr("· Colaboradores de Wikipedia en español ·", "· Contributors to Spanish Wikipedia ·")} <a target="_blank" rel="noopener" href="` +
+        .join(", ") +
+      `. ${tr("Tablas de los colaboradores de Wikipedia en español bajo licencia", "Tables by Spanish Wikipedia contributors licensed under")} <a target="_blank" rel="noopener" href="` +
       esc(dataset.license.url) +
       '">' +
       esc(dataset.license.name) +
@@ -75,7 +75,7 @@
       }
       q("match").textContent =
         name(g.home) + " " + g.gh + "–" + g.ga + " " + name(g.away);
-      q("venue").textContent = g.date + " · " + g.venue;
+      q("venue").textContent = g.date + ", " + g.venue;
       q("people").textContent = number(g.attendance) + tr(" asistentes", " attendees");
       q("report").hidden = !g.report;
       q("report").href = g.report || "#";
@@ -217,7 +217,7 @@
                 ? "<b>" +
                     esc(name(g.home) + " – " + name(g.away)) +
                     "</b><br>" +
-                    esc(g.date + " · " + g.venue) +
+                    esc(g.date + ", " + g.venue) +
                     "<br>" +
                     number(g.attendance) +
                     tr(" asistentes", " attendees")
@@ -326,9 +326,9 @@
       const example = valid.find((match) => match.id === selected);
       return {
         title:
-          tr("Asistencia · ", "Attendance · ") +
+          tr("Asistencia en partidos de ", "Attendance at matches involving ") +
           (home ? name(home) : "Liga MX") +
-          " · " +
+          ", " +
           (dataset.sources.find((s) => s.id === tour)?.label || "2025–26"),
         observation:
           number(met.length) +

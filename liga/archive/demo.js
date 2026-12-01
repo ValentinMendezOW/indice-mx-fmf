@@ -70,8 +70,8 @@ window.LigaModules.archive = window.IndiceDemoRenderer(function (tr) {
       `<section class="ar-chartbox"><div class="ar-charthead"><div><p class="ar-eyebrow">${tr("Reloj del partido", "Match clock")}</p><h2>${tr("¿Cuándo ocurre la acción?", "When does the action happen?")}</h2></div><div class="ar-scale" aria-label="${tr("Tamaño de intervalo", "Interval length")}"><button type="button" data-span="15">15 min</button><button type="button" data-span="5">5 min</button></div></div><div class="ar-interval-summary" data-ar="headline"></div>`+
       `<svg class="ar-chart" data-ar="chart" viewBox="0 0 570 195" role="group" aria-label="${tr("Conteos de eventos por minuto y categoría", "Event counts by minute and category")}"></svg><div data-ar="legend" class="ar-legend"></div><p class="ar-coverage" data-ar="coverage"></p></section></div>`+
       `<section class="ar-files"><div class="ar-fileshead"><div><p class="ar-eyebrow">${tr("Archivo de partidos", "Match archive")}</p><h2 data-ar="games-title"></h2></div><span data-ar="criteria"></span></div><div class="ar-matchlist" data-ar="games"></div><div class="ar-pagination"><span data-ar="pager"></span><div><button type="button" data-step="-1" aria-label="${tr("Página anterior", "Previous page")}">‹</button><button type="button" data-step="1" aria-label="${tr("Página siguiente", "Next page")}">›</button></div></div></section>`+
-      `<details class="ar-source"><summary>${tr("Fuentes, sedes y cobertura", "Sources, venues and coverage")}</summary><p>${tr("El calendario contiene 2,813 registros con marcador y 63 programados sin marcador. Las 2,876 entradas se asignan a 17 sedes urbanas. En 2,695 registros se usó el campo de ciudad y en 181 se usó la localidad escrita entre paréntesis en el nombre del estadio. Guadalajara integra Zapopan. Monterrey integra Guadalupe y San Nicolás de los Garza. Cada círculo se sitúa en el punto de ciudad de GeoNames.", "The schedule contains 2,813 scored fixtures and 63 scheduled fixtures without a score. The 2,876 records are assigned to 17 host cities. The published city field identifies 2,695 records; for another 181, the city is taken from the locality in parentheses in the stadium name. Guadalajara includes Zapopan. Monterrey includes Guadalupe and San Nicolás de los Garza. Each circle marks the city coordinates from GeoNames.")} <a href="https://www.geonames.org/export/" target="_blank" rel="noopener">GeoNames · CC BY 4.0</a> · <a href="https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2" target="_blank" rel="noopener">${tr("Natural Earth · dominio público", "Natural Earth · public domain")}</a></p>`+
-      `<p>${tr("El archivo cubre 32,517 eventos en 2,303 partidos. Su último registro de eventos corresponde al 28 de mayo de 2023. Los tramos 45+ y 90+ agrupan el añadido. &gt;90 incluye prórrogas y registros de tanda. La repetición requiere un partido de fase regular con goles conciliados al descanso y al final.", "The archive covers 32,517 events in 2,303 matches. The last event record is dated May 28, 2023. The 45+ and 90+ bins group stoppage time. &gt;90 includes extra time and shootouts. Replay requires a regular-season match whose goals reconcile at halftime and full time.")} <a href="`+archive+`" target="_blank" rel="noopener">${tr("Kaggle · partidos", "Kaggle · matches")}</a> · <a href="`+events+`" target="_blank" rel="noopener">${tr("Kaggle · eventos", "Kaggle · events")}</a></p></details></div>`;
+      `<details class="ar-source"><summary>${tr("Fuentes, sedes y cobertura", "Sources, venues and coverage")}</summary><p>${tr("El calendario contiene 2,813 registros con marcador y 63 programados sin marcador. Las 2,876 entradas se asignan a 17 sedes urbanas. En 2,695 registros se usó el campo de ciudad y en 181 se usó la localidad escrita entre paréntesis en el nombre del estadio. Guadalajara integra Zapopan. Monterrey integra Guadalupe y San Nicolás de los Garza. Cada círculo se sitúa en el punto de ciudad de GeoNames.", "The schedule contains 2,813 scored fixtures and 63 scheduled fixtures without a score. The 2,876 records are assigned to 17 host cities. The published city field identifies 2,695 records; for another 181, the city is taken from the locality in parentheses in the stadium name. Guadalajara includes Zapopan. Monterrey includes Guadalupe and San Nicolás de los Garza. Each circle marks the city coordinates from GeoNames.")} <a href="https://www.geonames.org/export/" target="_blank" rel="noopener">GeoNames (CC BY 4.0)</a>, <a href="https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2" target="_blank" rel="noopener">${tr("Natural Earth (dominio público)", "Natural Earth (public domain)")}</a></p>`+
+      `<p>${tr("El archivo cubre 32,517 eventos en 2,303 partidos. Su último registro de eventos corresponde al 28 de mayo de 2023. Los tramos 45+ y 90+ agrupan el añadido. &gt;90 incluye prórrogas y registros de tanda. La repetición requiere un partido de fase regular con goles conciliados al descanso y al final.", "The archive covers 32,517 events in 2,303 matches. The last event record is dated May 28, 2023. The 45+ and 90+ bins group stoppage time. &gt;90 includes extra time and shootouts. Replay requires a regular-season match whose goals reconcile at halftime and full time.")} <a href="`+archive+`" target="_blank" rel="noopener">${tr("Partidos de Kaggle", "Match data on Kaggle")}</a>, <a href="`+events+`" target="_blank" rel="noopener">${tr("Eventos de Kaggle", "Event data on Kaggle")}</a></p></details></div>`;
     function cityName(){return s.city?geo.points[s.city].name:tr("México", "Mexico");}
     function analyze(){
       const inTour=data.rows.filter(r=>(!s.tour || tournament(r)===s.tour) && (s.scheduled?r.status==='unplayed':r.status!=='unplayed'));
@@ -95,7 +95,7 @@ window.LigaModules.archive = window.IndiceDemoRenderer(function (tr) {
       matched.sort((a,b)=>b.hits-a.hits || b.r.day.localeCompare(a.r.day) || b.r.id-a.r.id);
       q('tour').value=s.tour;q('city').value=s.city;
       for(const o of q('city').options)o.disabled=!!o.value && !volume[o.value];
-      q('scope').textContent=int(filtered.length)+(s.scheduled?tr(" programados sin marcador · ", " scheduled without a score · "):tr(" con marcador · ", " with a score · "))+int(totalEvents)+tr(" eventos documentados", " documented events");
+      q('scope').textContent=int(filtered.length)+(s.scheduled?tr(" programados sin marcador, ", " scheduled without a score, "):tr(" con marcador, ", " with a score, "))+int(totalEvents)+tr(" eventos documentados", " documented events");
       map(volume); chart(); listing();
     }
     function map(volume){
@@ -104,7 +104,7 @@ window.LigaModules.archive = window.IndiceDemoRenderer(function (tr) {
       q('zoom').textContent=s.central?tr("Ver país", "View all Mexico"):tr("Ampliar centro", "Zoom into central Mexico");
       q('zoom').setAttribute('aria-pressed',String(s.central));
       const max=limits[(s.scheduled?'scheduled':'played')+'|'+(s.tour?'tour':'all')]||1;
-      q('scale-key').textContent=tr("Área por partidos · referencia ", "Area by match count · reference ")+int(max);
+      q('scale-key').textContent=tr("Área proporcional al número de partidos (máximo ", "Circle area reflects match count (maximum ")+int(max)+')';
       const legible=['3981609','4013708','3981254','3995465','3996322','4005539','3530597','3515001','3514783'];
       const symbol=(id,p)=>{
         const [x,y]=pin(p), n=volume[id]||0, focus=id===s.city, r=8.5*Math.sqrt(n/max);
@@ -112,7 +112,7 @@ window.LigaModules.archive = window.IndiceDemoRenderer(function (tr) {
         const [dx,dy,lab]=mapLabels[id];
         const label=s.central || legible.includes(id) || focus;
         const shade=!s.city||focus?'#efc670':'#9baea1';
-        const caption=geo.points[id].name+' · '+int(n)+tr(" partidos", " matches");
+        const caption=geo.points[id].name+', '+int(n)+tr(" partidos", " matches");
         return '<g transform="translate('+x+' '+y+') scale('+factor+')" class="ar-pin'+(focus?' focus':'')+'" role="button" tabindex="0" data-place="'+id+'" aria-label="'+esc(caption)+'"><title>'+esc(caption)+'</title>'+
           (focus?'<circle r="'+(r+4)+'" fill="none" stroke="#ffedaf" stroke-width="1.5"/>':'')+
           '<circle r="'+r+'" fill="'+shade+'" fill-opacity=".87" stroke="#133839" stroke-width=".9"/>'+
@@ -135,7 +135,7 @@ window.LigaModules.archive = window.IndiceDemoRenderer(function (tr) {
       const Y=v=>bottom-(bottom-top)*v/ymax;
       const maxBin=counts.indexOf(Math.max(...counts)), target=s.bin===null?maxBin:s.bin;
       const what=s.type?categories[s.type].toLowerCase():tr("eventos", "events");
-      q('headline').innerHTML=visibleCount?'<strong>'+int(counts[target])+'</strong><span>'+esc(what)+` ${tr("en", "in")} <b>`+esc(aboutPeriod(cells[target]).toLowerCase())+'</b><small>'+(s.bin===null?tr("Tramo de mayor actividad", "Peak activity interval"):tr("Tramo seleccionado", "Selected interval"))+' · '+Math.round(100*counts[target]/visibleCount)+`${tr("% del total filtrado", "% of filtered total")}</small></span>`:'<strong>0</strong><span>'+esc(what)+` ${tr("registrados", "recorded")}<small>`+int(filtered.length)+` ${tr("partidos en el filtro actual", "matches in the current filter")}</small></span>`;
+      q('headline').innerHTML=visibleCount?'<strong>'+int(counts[target])+'</strong><span>'+esc(what)+` ${tr("en", "in")} <b>`+esc(aboutPeriod(cells[target]).toLowerCase())+'</b><small>'+(s.bin===null?tr("Tramo de mayor actividad", "Peak activity interval"):tr("Tramo seleccionado", "Selected interval"))+', '+Math.round(100*counts[target]/visibleCount)+`${tr("% del total filtrado", "% of filtered total")}</small></span>`:'<strong>0</strong><span>'+esc(what)+` ${tr("registrados", "recorded")}<small>`+int(filtered.length)+` ${tr("partidos en el filtro actual", "matches in the current filter")}</small></span>`;
       let grid='';
       for(let tick=0;tick<=ymax;tick+=step){const y=Y(tick);grid+='<path d="M'+x0+' '+y+'H'+right+'" stroke="'+(tick?'#d4dacf':'#9ea99c')+'"/><text class="ar-ytick" x="'+(x0-6)+'" y="'+(y+3)+'" text-anchor="end">'+int(tick)+'</text>';}
       const bars=cells.map((b,i)=>{
@@ -143,7 +143,7 @@ window.LigaModules.archive = window.IndiceDemoRenderer(function (tr) {
         let cum=0,stacks='';
         for(const [key,,color] of series){const n=b.counts[key]||0;if(!n)continue;stacks+='<rect x="'+(center-w/2)+'" y="'+Y(cum+n)+'" width="'+w+'" height="'+((bottom-top)*n/ymax)+'" fill="'+color+'"/>';cum+=n;}
         const label=s.span===15?b.label:b.special?b.label:b.to%15===0?String(b.to):'';
-        return '<g class="ar-bar" role="button" tabindex="0" data-bin="'+i+'" aria-label="'+esc(aboutPeriod(b))+' · '+int(cum)+' '+what+'"><title>'+esc(aboutPeriod(b))+' · '+int(cum)+' '+what+'</title><rect class="ar-hit" x="'+x+'" y="6" width="'+dx+'" height="163" fill="'+(selected?'#dae5db':'transparent')+'"/><g opacity="'+(s.bin===null||selected?1:.42)+'">'+stacks+'</g>'+
+        return '<g class="ar-bar" role="button" tabindex="0" data-bin="'+i+'" aria-label="'+esc(aboutPeriod(b))+', '+int(cum)+' '+what+'"><title>'+esc(aboutPeriod(b))+', '+int(cum)+' '+what+'</title><rect class="ar-hit" x="'+x+'" y="6" width="'+dx+'" height="163" fill="'+(selected?'#dae5db':'transparent')+'"/><g opacity="'+(s.bin===null||selected?1:.42)+'">'+stacks+'</g>'+
           (label?'<text x="'+center+'" y="174" text-anchor="middle" class="ar-xtick">'+label+'</text>':'')+'</g>';
       }).join('');
       q('chart').innerHTML=grid+bars;
@@ -154,7 +154,7 @@ window.LigaModules.archive = window.IndiceDemoRenderer(function (tr) {
     function listing(){
       const n=matched.length,pageSize=5, nPages=Math.max(1,Math.ceil(n/pageSize));
       s.page=Math.min(s.page,nPages-1);
-      q('games-title').textContent=cityName()+' · '+int(n)+tr(" partidos", " matches");
+      q('games-title').textContent=cityName()+', '+int(n)+tr(" partidos", " matches");
       q('criteria').textContent=[s.tour||'2016–2024',s.type?categories[s.type]:tr("Todas las acciones", "All events"),s.bin===null?'':aboutPeriod(cells[s.bin])].filter(Boolean).join(' / ');
       const cur=matched.slice(s.page*pageSize,(s.page+1)*pageSize);
       q('games').innerHTML=cur.length?cur.map(({r,hits})=>{
@@ -200,7 +200,7 @@ window.LigaModules.archive = window.IndiceDemoRenderer(function (tr) {
     function change(e){stop();if(e.target===q('tour'))selectTour(e.target.value);if(e.target===q('status')){s.scheduled=e.target.value==='scheduled';s.page=0;analyze();}if(e.target===q('city')){s.city=e.target.value;s.page=0;analyze();}}
     function key(e){const g=e.target.closest('[data-place],[data-bin]');if(g&&['Enter',' '].includes(e.key)){e.preventDefault();click({target:g});}}
     root.addEventListener('click',click);root.addEventListener('change',change);root.addEventListener('keydown',key);
-    root.ligaEvidence=()=>({title:tr("Territorio · ", "Venues · ")+cityName()+' · '+(s.tour||'2016–2024'),observation:q('scope').textContent+'. '+[...q('headline').querySelectorAll('strong,span')].map(el=>el.innerText).join(' ').replace(/\n/g,' ')+'. '+int(withEvents)+tr(" partidos con eventos registrados.", " matches with recorded events."),method:tr("Partidos por sede urbana. Conteos de eventos por categoría y tiempo de juego, con añadido separado. Fuente de coordenadas: GeoNames.", "Matches by host city. Events by category and match time, with stoppage time shown separately. Coordinate source: GeoNames."),url:events});
+    root.ligaEvidence=()=>({title:tr("Territorio, ", "Venues, ")+cityName()+', '+(s.tour||'2016–2024'),observation:q('scope').textContent+'. '+[...q('headline').querySelectorAll('strong,span')].map(el=>el.innerText).join(' ').replace(/\n/g,' ')+'. '+int(withEvents)+tr(" partidos con eventos registrados.", " matches with recorded events."),method:tr("Partidos por sede urbana. Conteos de eventos por categoría y tiempo de juego, con añadido separado. Fuente de coordenadas: GeoNames.", "Matches by host city. Events by category and match time, with stoppage time shown separately. Coordinate source: GeoNames."),url:events});
     Object.assign(s, previous, {playing:false});
     q('status').value = s.scheduled ? 'scheduled' : 'played';
     root.demoScenario=()=>({...s,playing:false});

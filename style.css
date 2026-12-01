@@ -709,10 +709,15 @@ button:disabled {
   font-size: 12px;
 }
 .read-source-list {
-  padding-left: 18px;
+  padding: 0;
+  list-style: none;
 }
 .read-source-list li {
-  padding: 5px 0;
+  border-bottom: 1px solid var(--edge);
+  padding: 9px 0;
+}
+.read-source-list small {
+  display: block;
 }
 .session-book .empty-note {
   margin: 28px 0 75px;

@@ -275,7 +275,7 @@
         <text x="${(w + left - right) / 2}" y="${h - 4}" text-anchor="middle" class="cs-axis">Kilómetros del club</text>
         <text transform="translate(15 ${(h + top - bottom) / 2}) rotate(-90)" text-anchor="middle" class="cs-axis">Kilómetros de los visitantes</text>
         <path class="cs-curve" d="${front.map((c, i) => (i ? "L" : "M") + x(c.own) + " " + y(c.guests)).join(" ")}"/>
-        <g>${candidates.map((c, i) => `<circle ${mark(c, 'r="3.1"')} class="${allowedKeys.has(c.key) ? "cs-point" : "cs-muted-point"}" ${allowedKeys.has(c.key) ? 'data-cs-point="' + i + '"' : ""}><title>${metric(c.own)} km del club · ${metric(c.guests)} km de visitantes</title></circle>`).join("")}</g>
+        <g>${candidates.map((c, i) => `<circle ${mark(c, 'r="3.1"')} class="${allowedKeys.has(c.key) ? "cs-point" : "cs-muted-point"}" ${allowedKeys.has(c.key) ? 'data-cs-point="' + i + '"' : ""}><title>${metric(c.own)} km del club y ${metric(c.guests)} km de visitantes</title></circle>`).join("")}</g>
         ${travelPath}
         <circle ${mark(reference, 'r="9.2"')} class="cs-reference" />
         <g class="cs-current"><circle ${mark(current, 'r="11"')} class="cs-halo"/><circle ${mark(current, 'r="5.7"')} class="cs-center"/></g>
@@ -391,7 +391,7 @@
         ? (fixture.homeA ? teams[a].name : teamB.name) +
           " recibe a " +
           (fixture.homeA ? teamB.name : teams[a].name) +
-          " · " +
+          ", con " +
           metric(fixture.km) +
           " km de ida y vuelta para el visitante."
         : teams[a].name +
@@ -455,13 +455,13 @@
                       ? "A recibe"
                       : "B recibe"
                     : "Sin cruce";
-                  return `<td class="${b.id === clubId ? "cs-focal" : ""}"><button type="button" aria-pressed="false" class="cs-cell ${m ? (m.homeA ? "cs-a-host" : "cs-b-host") : "cs-no-game"}" data-cs-cell="${a}|${b.id}" title="${teams[a].name} / ${b.name} · ${state}" aria-label="${teams[a].name} y ${b.name}: ${state}">${m ? (m.homeA ? "●" : "○") : "·"}</button></td>`;
+                  return `<td class="${b.id === clubId ? "cs-focal" : ""}"><button type="button" aria-pressed="false" class="cs-cell ${m ? (m.homeA ? "cs-a-host" : "cs-b-host") : "cs-no-game"}" data-cs-cell="${a}|${b.id}" title="${teams[a].name} y ${b.name}, ${state}" aria-label="${teams[a].name} y ${b.name}, ${state}">${m ? (m.homeA ? "A" : "B") : "–"}</button></td>`;
                 })
                 .join("")}</tr>`,
           )
           .join(
             "",
-          )}</tbody></table><div class="cs-matrix-legend"><span><b>●</b> Local el grupo A</span><span><b>○</b> Local el grupo B</span><span><b>·</b> Sin cruce</span></div></div>
+          )}</tbody></table><div class="cs-matrix-legend"><span><b>A</b> Local el grupo A</span><span><b>B</b> Local el grupo B</span><span><b>–</b> Sin cruce</span></div></div>
         <div class="cs-league-info"><div class="cs-league-kpis"><span><strong>18</strong> clubes</span><span><strong>54</strong> partidos</span></div><dl><dt>Por club</dt><dd>3 en casa y 3 de visita</dd><dt>Por bloque opuesto</dt><dd>2 rivales distintos</dd><dt>Distancia adicional por conservar los seis cruces</dt><dd>${difference > 0 ? "+" : ""}${metric(difference)} km</dd></dl><div class="cs-global-delta"><strong>${deltaText}</strong><span>frente a completar la liga con los seis cruces publicados</span></div><p>${scopeInsight}</p></div></div>
         <div class="cs-league-note" data-cs-league-note aria-live="polite"></div><div class="cs-league-tools"><button class="cs-league-action" type="button" data-cs-global-best>${icon("tune")} Minimizar toda la liga</button><button class="cs-league-action" type="button" data-cs-export>Descargar 54 cruces (.csv)</button></div>`;
       const initial = inspected || [current.rows[0][0], clubId];
@@ -549,7 +549,7 @@
         );
       }
       $("method").innerHTML =
-        `<p>Cada combinación asigna a ${clubs[clubId].short} dos rivales distintos en cada uno de los tres bloques del grupo A. Recibe a uno y visita al otro. Hay seis pares ordenados por bloque y 6³ = 216 asignaciones antes de fijar cruces.</p><p>Se suman viajes redondos entre centros de ciudades con distancia de gran círculo. Los viajes de los visitantes suman los de los tres rivales que llegan a la sede del club. El objetivo de reparto minimiza la mayor de esas dos cargas. La frontera recoge las opciones en que reducir un recorrido exige aumentar el otro. Se analiza una asignación del Apertura. El cuadro de liga integra los nueve pares de bloques. Para cada par se prueban las 12 asignaciones que respetan las localías en ambas direcciones. Como el costo conjunto es la suma de costos independientes, elegir el mínimo viable por par da el mínimo global para este objetivo. La fecha, la disponibilidad de estadio y los cruces que deban completarse en el Clausura requieren otro paso de programación.</p><p class="cs-sources"><a href="${sources.rules}" target="_blank" rel="noopener">FMF · art. 23, p. 13</a><a href="${clubs[clubId].source}" target="_blank" rel="noopener">Calendario de ${clubs[clubId].short}</a><a href="${sources.format}" target="_blank" rel="noopener">Presentación de la Liga</a><a href="${sources.groups}" target="_blank" rel="noopener">Integración de grupos</a><a href="${sources.coordinates}" target="_blank" rel="noopener">GeoNames · CC BY 4.0</a></p>`;
+        `<p>Cada combinación asigna a ${clubs[clubId].short} dos rivales distintos en cada uno de los tres bloques del grupo A. Recibe a uno y visita al otro. Hay seis pares ordenados por bloque y 6³ = 216 asignaciones antes de fijar cruces.</p><p>Se suman viajes redondos entre centros de ciudades con distancia de gran círculo. Los viajes de los visitantes suman los de los tres rivales que llegan a la sede del club. El objetivo de reparto minimiza la mayor de esas dos cargas. La frontera recoge las opciones en que reducir un recorrido exige aumentar el otro. Se analiza una asignación del Apertura. El cuadro de liga integra los nueve pares de bloques. Para cada par se prueban las 12 asignaciones que respetan las localías en ambas direcciones. Como el costo conjunto es la suma de costos independientes, elegir el mínimo viable por par da el mínimo global para este objetivo. La fecha, la disponibilidad de estadio y los cruces que deban completarse en el Clausura requieren otro paso de programación.</p><p class="cs-sources"><a href="${sources.rules}" target="_blank" rel="noopener">Reglamento de la FMF (art. 23, p. 13)</a><a href="${clubs[clubId].source}" target="_blank" rel="noopener">Calendario de ${clubs[clubId].short}</a><a href="${sources.format}" target="_blank" rel="noopener">Presentación de la Liga</a><a href="${sources.groups}" target="_blank" rel="noopener">Integración de grupos</a><a href="${sources.coordinates}" target="_blank" rel="noopener">GeoNames (CC BY 4.0)</a></p>`;
     }
     function select(candidate, label, animate) {
       const previous = current;
@@ -619,7 +619,7 @@
     root.addEventListener("change", onChange);
     root.addEventListener("input", onInput);
     root.studioEvidence = () => ({
-      title: "Cruces intergrupales de " + clubs[clubId].short + " · " + mode,
+      title: "Cruces intergrupales de " + clubs[clubId].short + ", " + mode,
       observation:
         `En ${current.rows.length * 2} cruces, ${clubs[clubId].short} recorrería ${metric(current.own)} km y sus tres visitantes ${metric(current.guests)} km. El total estimado es ${metric(current.own + current.guests)} km, frente a ${metric(reference.own + reference.guests)} km en el calendario publicado. ${allowed.length} asignaciones cumplen las restricciones activas. Recibe a ${current.rows.map((r) => teams[r[0]].name).join(", ")} y visita a ${current.rows.map((r) => teams[r[1]].name).join(", ")}.` +
         (leagueResult

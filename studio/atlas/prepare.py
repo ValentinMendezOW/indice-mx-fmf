@@ -37,7 +37,7 @@ CITY_META = {
     "Natal": ("Natal", "Natal", -35.24, "Arena das Dunas"),
     "Fortaleza": ("Fortaleza", "Fortaleza", -38.58, "Castelão"),
     "Recife": ("Recife", "Recife", -34.91, "Arena Pernambuco"),
-    "Zapopan": ("Guadalajara", "Guadalajara", -103.33, "Estadio Guadalajara · Zapopan"),
+    "Zapopan": ("Guadalajara", "Guadalajara", -103.33, "Estadio Guadalajara (Zapopan)"),
     "Mexico City": ("Ciudad de México", "Mexico City", -99.13, "Estadio Ciudad de México"),
 }
 TEAMS = {

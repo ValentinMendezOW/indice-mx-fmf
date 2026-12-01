@@ -707,7 +707,7 @@
   display: block;
   width: 100%;
   font:
-    700 17px/1 "DM Sans",
+    700 13px/1 "DM Sans",
     sans-serif !important;
   background: transparent;
   border: 0;
@@ -744,6 +744,9 @@
 }
 .cs-matrix-legend span:nth-child(2) b {
   color: var(--cs-gold);
+}
+.cs-matrix-legend span:nth-child(3) b {
+  color: inherit;
 }
 .cs-league-info {
   flex: 1;

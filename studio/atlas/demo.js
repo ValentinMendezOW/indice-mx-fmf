@@ -202,7 +202,7 @@
         sv(
           "title",
           {},
-          "Sedes de México · " + campaign.name + " " + campaign.year,
+          "Sedes de México en " + campaign.name + " " + campaign.year,
         ),
         sv("image", {
           href: campaign.terrain,
@@ -404,7 +404,7 @@
       find(".at-fixture-info b").textContent =
         `México ${g.score[0]}–${g.score[1]} ${g.rival}`;
       find(".at-fixture-info small").textContent =
-        `${fmtDate(g.date)} · ${campaign.cities[g.city].stadium} · ${g.phase}`;
+        `${fmtDate(g.date)}, ${campaign.cities[g.city].stadium} (${g.phase})`;
       find(".at-trip b").textContent = format(roundTrip(base, g.city)) + " km";
       stopsNode.style.setProperty("--stops", games.length);
       stopsNode.replaceChildren();
@@ -475,7 +475,7 @@
         title:
           "Base en " +
           cityName(base) +
-          " · " +
+          ", " +
           campaign.name +
           " " +
           campaign.year,
@@ -543,10 +543,10 @@
       );
       const links = el("div", "at-source-links");
       [
-        [data.results, "Resultados · Jürisoo (CC0)"],
-        [campaign.source, "Sedes · FIFA"],
-        [data.places, "Coordenadas · Natural Earth"],
-        [data.map, "Relieve · Natural Earth"],
+        [data.results, "Resultados de Jürisoo (CC0)"],
+        [campaign.source, "Sedes según la FIFA"],
+        [data.places, "Coordenadas de Natural Earth"],
+        [data.map, "Relieve de Natural Earth"],
       ].forEach(([url, title]) => {
         const a = el("a", "", title);
         a.href = url;

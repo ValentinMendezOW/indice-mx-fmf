@@ -2,7 +2,7 @@ window.FMF_MEXICO_CASES = [
   {
     "id": "mx-el-camino",
     "country": "México",
-    "actor": "FMF · Selecciones Nacionales Menores · visores de El Camino",
+    "actor": "FMF, Selecciones Nacionales Menores y visores de El Camino",
     "title": "Visorías nacionales de El Camino",
     "category": "Desarrollo de talento",
     "stage": 3,
@@ -25,7 +25,7 @@ window.FMF_MEXICO_CASES = [
         "url": "https://fmf.mx/noticia/concluye-con-gran-exito-la-supercopa-2026-femenil-en-la-casa-del-futbol_2289"
       },
       {
-        "publisher": "FMF · El Camino",
+        "publisher": "FMF (El Camino)",
         "title": "Calendario nacional de visorías",
         "date": "Consulta 1 dic 2026",
         "url": "https://elcamino.fmf.mx/"
@@ -35,7 +35,7 @@ window.FMF_MEXICO_CASES = [
   {
     "id": "mx-sportian",
     "country": "México",
-    "actor": "CITEC de la FMF · Sportian · clubes",
+    "actor": "CITEC de la FMF, Sportian y clubes",
     "title": "Análisis de partido en 51 clubes",
     "category": "Rendimiento",
     "stage": 2,
@@ -62,11 +62,11 @@ window.FMF_MEXICO_CASES = [
   {
     "id": "mx-captura",
     "country": "México",
-    "actor": "CITEC · SeeUPlay · Spiideo",
+    "actor": "CITEC, SeeUPlay y Spiideo",
     "title": "Grabación automática de partidos",
     "category": "Video y datos",
     "stage": 3,
-    "when": "Octubre de 2023 · septiembre de 2025",
+    "when": "Octubre de 2023 y septiembre de 2025",
     "finding": "En 2023 Spiideo reportó 110 sistemas de cámara instalados en México, más de 2,000 partidos y 40,000 minutos de entrenamiento capturados al año. En 2025 la FMF confirmó la presencia de SeeUPlay en todos los estadios de Liga MX y Expansión.",
     "boundary": "Las cifras describen la red del proveedor en 2023. Falta medir con qué frecuencia consulta el video el cuerpo técnico y cuánto tiempo ahorra.",
     "request": "Cruzar el calendario con los archivos de cuatro jornadas. Seguir una sesión desde la captura hasta el clip que recibe el entrenador.",
@@ -89,7 +89,7 @@ window.FMF_MEXICO_CASES = [
   {
     "id": "mx-rendimiento",
     "country": "México",
-    "actor": "Liga MX · responsables de rendimiento de clubes · selecciones",
+    "actor": "Liga MX, responsables de rendimiento de clubes y selecciones",
     "title": "Datos físicos entre clubes y selección",
     "category": "Infraestructura de datos",
     "stage": 2,
@@ -110,7 +110,7 @@ window.FMF_MEXICO_CASES = [
   {
     "id": "mx-arbitraje",
     "country": "México",
-    "actor": "Liga MX · Comisión de Árbitros · Genius Sports",
+    "actor": "Liga MX, Comisión de Árbitros y Genius Sports",
     "title": "Fuera de juego semiautomático",
     "category": "Arbitraje",
     "stage": 3,
@@ -143,7 +143,7 @@ window.FMF_MEXICO_CASES = [
   {
     "id": "mx-patrocinio",
     "country": "México",
-    "actor": "Liga MX · TelevisaUnivision en EE. UU. · Genius Sports",
+    "actor": "Liga MX, TelevisaUnivision en EE. UU. y Genius Sports",
     "title": "Patrocinio de momentos en vivo",
     "category": "Ingresos comerciales",
     "stage": 1,
@@ -170,7 +170,7 @@ window.FMF_MEXICO_CASES = [
   {
     "id": "mx-fan-engagement",
     "country": "México",
-    "actor": "FMF · comunidad Fan Engagement",
+    "actor": "FMF y comunidad Fan Engagement",
     "title": "Perfiles de interés de aficionados",
     "category": "Ingresos comerciales",
     "stage": 1,
@@ -191,11 +191,11 @@ window.FMF_MEXICO_CASES = [
   {
     "id": "mx-fan-id",
     "country": "México",
-    "actor": "Liga MX · Incode · FMF como responsable del tratamiento",
+    "actor": "Liga MX, Incode con la FMF como responsable del tratamiento",
     "title": "Identidad y acceso a estadios",
     "category": "Identidad y gobernanza",
     "stage": 3,
-    "when": "Caso del proveedor sin fecha · julio de 2026",
+    "when": "Caso del proveedor sin fecha y julio de 2026",
     "finding": "Incode reporta 4.7 millones de registros acumulados, más de 1,300 partidos y 17 estadios. El 12 de julio de 2026 la Secretaría Anticorrupción y Buen Gobierno anunció una multa de 42.85 millones de pesos a la FMF por el aviso y el consentimiento relativos a datos biométricos.",
     "boundary": "El caso mide la operación del control de acceso. La autoridad señaló que existían medios de impugnación. La situación posterior y la remediación deben verificarse con Jurídico.",
     "request": "Revisar con Jurídico y Operaciones la finalidad por sistema, las versiones de avisos y el registro de autorizaciones. Trabajar con conteos agregados de acceso.",
@@ -218,7 +218,7 @@ window.FMF_MEXICO_CASES = [
   {
     "id": "mx-app",
     "country": "México",
-    "actor": "FMF · Valtech",
+    "actor": "FMF y Valtech",
     "title": "Relación directa con la afición",
     "category": "Infraestructura comercial",
     "stage": 3,
@@ -239,7 +239,7 @@ window.FMF_MEXICO_CASES = [
   {
     "id": "mx-contenidos",
     "country": "México",
-    "actor": "Club América · WSC Sports",
+    "actor": "Club América y WSC Sports",
     "title": "Clips automáticos para canales propios",
     "category": "Contenidos",
     "stage": 3,
@@ -260,7 +260,7 @@ window.FMF_MEXICO_CASES = [
   {
     "id": "mx-ai-pro",
     "country": "México",
-    "actor": "Selección varonil · servicio de torneo de FIFA y Lenovo",
+    "actor": "Selección varonil y servicio de torneo de FIFA y Lenovo",
     "title": "Análisis de rival durante el Mundial",
     "category": "Rendimiento",
     "stage": 3,
@@ -281,7 +281,7 @@ window.FMF_MEXICO_CASES = [
   {
     "id": "mx-citec",
     "country": "México",
-    "actor": "FMF y Liga MX · CITEC",
+    "actor": "FMF, Liga MX y CITEC",
     "title": "Coordinación de proveedores deportivos",
     "category": "Capacidad institucional",
     "stage": 3,

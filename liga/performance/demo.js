@@ -84,7 +84,7 @@ window.LigaModules.performance = window.IndiceDemoRenderer(function (tr) {
       const jPos=i=>L+S*i;
       const bars=means.map((v,i)=>{
         const h=8+20*v/mx,x=jPos(i)+S*.16;
-        return '<rect x="'+x+'" y="'+(36-h)+'" width="'+S*.68+'" height="'+h+'" rx="1" fill="'+(i+1>=state.lo && i+1<=state.hi?"#16857a":"#c7cec3")+`"><title>${tr("J", "MD")}`+(i+1)+' · '+num(v,2)+` ${tr("goles por partido", "goals per match")}</title></rect>`;
+        return '<rect x="'+x+'" y="'+(36-h)+'" width="'+S*.68+'" height="'+h+'" rx="1" fill="'+(i+1>=state.lo && i+1<=state.hi?"#16857a":"#c7cec3")+`"><title>${tr("J", "MD")}`+(i+1)+', '+num(v,2)+` ${tr("goles por partido", "goals per match")}</title></rect>`;
       }).join("");
       function handle(side,x,value) {
         const label=side==="lo"?tr("Jornada inicial", "First matchday"):tr("Jornada final", "Last matchday");
@@ -139,7 +139,7 @@ window.LigaModules.performance = window.IndiceDemoRenderer(function (tr) {
         const x=X(r.xp),y=Y(r.yp),selected=r.id===state.selected,ref=r.id===state.compare;
         const color=selected?"#007c73":ref?"#a86b13":"#60746f",label=club(r.id).short;
         const pos=labelLocation(x,y,label,selected||ref);
-        marks.push('<g data-lp-club="'+esc(r.id)+'" class="lp-mark" role="button" tabindex="0" aria-pressed="'+selected+'" aria-label="'+esc(club(r.id).name)+', '+num(r.yp,2)+tr(" puntos ganados y ", " points earned and ")+num(r.xp,2)+` ${tr("previstos por partido\"", "forecast per match\"")}><title>`+esc(club(r.id).name)+' · '+sgn(r.delta)+` ${tr("puntos frente al pronóstico", "points against forecast")}</title>`+
+        marks.push('<g data-lp-club="'+esc(r.id)+'" class="lp-mark" role="button" tabindex="0" aria-pressed="'+selected+'" aria-label="'+esc(club(r.id).name)+', '+num(r.yp,2)+tr(" puntos ganados y ", " points earned and ")+num(r.xp,2)+` ${tr("previstos por partido\"", "forecast per match\"")}><title>`+esc(club(r.id).name)+', '+sgn(r.delta)+` ${tr("puntos frente al pronóstico", "points against forecast")}</title>`+
           '<circle cx="'+x+'" cy="'+y+'" r="11" fill="transparent"/>'+(selected||ref?'<circle cx="'+x+'" cy="'+y+'" r="10" fill="none" stroke="'+color+'" stroke-width="1.3"/>':'')+
           '<circle cx="'+x+'" cy="'+y+'" r="'+(selected||ref?5.5:4.4)+'" fill="'+(selected||ref?color:esc(club(r.id).color))+'" stroke="'+(selected||ref?"#fff":color)+'" stroke-width="1.2"/>'+
           (pos?'<text x="'+pos.x+'" y="'+pos.y+'" style="fill:'+color+'" class="lp-clabel">'+esc(label)+'</text>':"")+'</g>');
@@ -169,21 +169,21 @@ window.LigaModules.performance = window.IndiceDemoRenderer(function (tr) {
         (refJourney.length?'<path fill="none" stroke="#a86b13" stroke-width="2" d="'+line(points(refJourney,"observed"))+'"/>':'')+
         '<path fill="none" stroke="#007c73" stroke-width="2.8" stroke-linejoin="round" d="'+line(points(journey,"observed"))+'"/>'+
         '<path d="M'+selectedX+' '+T+'V'+B+'" stroke="#415454" opacity=".5"/><circle r="4.3" cx="'+selectedX+'" cy="'+selectedY+'" fill="#fff" stroke="#007c73" stroke-width="2"/>'+
-        journey.map((z,i)=>'<rect data-lp-index="'+i+'" x="'+(X(i+1)-(R-L)/n/2)+'" y="'+T+'" width="'+Math.min((R-L)/n,R-(X(i+1)-(R-L)/n/2))+'" height="'+(B-T)+`" fill="transparent"><title>${tr("J", "MD")}`+z.g.match.round+' · '+esc(club(z.g.opp).name)+'</title></rect>').join("")+
+        journey.map((z,i)=>'<rect data-lp-index="'+i+'" x="'+(X(i+1)-(R-L)/n/2)+'" y="'+T+'" width="'+Math.min((R-L)/n,R-(X(i+1)-(R-L)/n/2))+'" height="'+(B-T)+`" fill="transparent"><title>${tr("J", "MD")}`+z.g.match.round+', '+esc(club(z.g.opp).name)+'</title></rect>').join("")+
         '<g class="lp-axis"><text x="'+L+'" y="'+(H-5)+`">${tr("Inicio del tramo", "Start of window")}</text><text x="`+R+'" y="'+(H-5)+'" text-anchor="end">'+journey.length+` ${tr("partidos", "matches")}</text></g>`;
       q(".lp-journey-key").innerHTML='<span><i class="lp-real"></i>'+esc(club(active.id).short)+`</span><span><i class="lp-fore"></i>${tr("Previsto", "Forecast")}</span><span><i class="lp-band"></i>${tr("Intervalo 80%", "80% interval")}</span>`+(refJourney.length?'<span><i class="lp-ref"></i>'+esc(club(state.compare).short)+'</span>':'');
     }
     function fixture(){
       const f=journey[state.ix].g,m=f.match;
       get("matchname").innerHTML='<span>'+esc(club(m.home).name)+'</span><b>'+m.gh+'–'+m.ga+'</b><span>'+esc(club(m.away).name)+'</span>';
-      get("meta").textContent=tr("J", "MD")+m.round+' · '+fmtDate(m.date)+(Number.isInteger(m.htH)&&Number.isInteger(m.htA)?tr(" · Medio tiempo ", " · Halftime ")+m.htH+'–'+m.htA:'');
+      get("meta").textContent=tr("J", "MD")+m.round+', '+fmtDate(m.date)+(Number.isInteger(m.htH)&&Number.isInteger(m.htA)?tr(", Medio tiempo ", ", Halftime ")+m.htH+'–'+m.htA:'');
       if(m.report){
         const report=document.createElement('a');report.href=m.report;report.target='_blank';report.rel='noopener noreferrer';report.textContent=tr("Informe Liga MX ↗", "Liga MX match report ↗");
-        get('meta').append(' · ',report);
+        get('meta').append(', ',report);
       }
       const probs=[f.win,f.draw,f.loss],labels=[tr("Victoria", "Win"),tr("Empate", "Draw"),tr("Derrota", "Loss")];
-      get("odds").innerHTML=`<p>${tr("Probabilidades previas ·", "Pre-match probabilities ·")} `+esc(club(active.id).short)+'</p><div class="lp-prob-bar">'+probs.map((p,i)=>'<i style="width:'+p*100+'%;background:'+["#007c73","#d3ad62","#aab8b2"][i]+'"></i>').join("")+'</div><div class="lp-prob-labels">'+probs.map((p,i)=>'<span>'+labels[i]+' <b>'+num(p*100,0)+'%</b></span>').join("")+'</div>';
-      get("fixture").innerHTML=journey.map((z,i)=>opt(i,tr("J", "MD")+z.g.match.round+' · '+club(z.g.opp).name+' · '+(z.g.venue==="Local"?tr("Local","Home"):tr("Visita","Away")))).join("");
+      get("odds").innerHTML=`<p>${tr("Probabilidades previas para", "Pre-match probabilities for")} `+esc(club(active.id).short)+'</p><div class="lp-prob-bar">'+probs.map((p,i)=>'<i style="width:'+p*100+'%;background:'+["#007c73","#d3ad62","#aab8b2"][i]+'"></i>').join("")+'</div><div class="lp-prob-labels">'+probs.map((p,i)=>'<span>'+labels[i]+' <b>'+num(p*100,0)+'%</b></span>').join("")+'</div>';
+      get("fixture").innerHTML=journey.map((z,i)=>opt(i,tr("J", "MD")+z.g.match.round+', '+club(z.g.opp).name+', '+(z.g.venue==="Local"?tr("Local","Home"):tr("Visita","Away")))).join("");
       get("fixture").value=state.ix;
       q('[data-step="-1"]').disabled=state.ix===0;q('[data-step="1"]').disabled=state.ix===journey.length-1;
     }
@@ -196,7 +196,7 @@ window.LigaModules.performance = window.IndiceDemoRenderer(function (tr) {
       brush();scatter();pathChart();fixture();
       for(const option of get("club").options)option.disabled=!rows.some(r=>r.id===option.value);
       get("club").value=state.selected;get("name").textContent=club(state.selected).name;
-      get("sample").textContent=rows.length+tr(" clubes · ", " clubs · ")+(rows.reduce((s,r)=>s+r.n,0)/2)+tr(" partidos en el tramo", " matches in this window");
+      get("sample").textContent=rows.length+tr(" clubes, ", " clubs, ")+(rows.reduce((s,r)=>s+r.n,0)/2)+tr(" partidos en el tramo", " matches in this window");
       get("totals").innerHTML='<div><strong>'+active.P+`</strong><span>${tr("pts ganados", "pts earned")}</span></div><div><strong>`+num(active.E)+`</strong><span>${tr("pts previstos", "pts forecast")}</span></div><div class="`+(active.delta>=0?'positive':'negative')+'"><strong>'+sgn(active.delta)+`</strong><span>${tr("diferencia", "difference")}</span></div>`;
       get("insight").innerHTML=esc(insight())+(refJourney.length?' <b>'+esc(club(state.compare).short)+`</b> ${tr("registró", "recorded")} `+sgn(rows.find(r=>r.id===state.compare).delta)+tr(" en la misma ventana.", " in the same window."):'');
     }
@@ -205,7 +205,7 @@ window.LigaModules.performance = window.IndiceDemoRenderer(function (tr) {
     }
     function sourceCredit(){
       const src=source();
-      get('source').innerHTML=`${tr("Fuente del torneo", "Tournament source")} <a href="`+esc(src.url)+'" target="_blank" rel="noopener noreferrer">'+esc(src.name.replace("Colaboradores de Wikipedia en español", tr("Colaboradores de Wikipedia en español", "Contributors to Spanish Wikipedia")))+'</a> · '+(src.licenseUrl?'<a href="'+esc(src.licenseUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(src.license)+'</a>':esc(src.license))+'.';
+      get('source').innerHTML=`${tr("Fuente del torneo", "Tournament source")} <a href="`+esc(src.url)+'" target="_blank" rel="noopener noreferrer">'+esc(src.name.replace("Colaboradores de Wikipedia en español", tr("Colaboradores de Wikipedia en español", "Contributors to Spanish Wikipedia")))+'</a>, '+(src.licenseUrl?'<a href="'+esc(src.licenseUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(src.license)+'</a>':esc(src.license))+'.';
     }
     const test=originalModel.test;
     get("method").innerHTML=`<p>${tr("Para cada partido, una regresión de Poisson en línea estima dos tasas de gol a partir del ataque de cada club, la defensa rival y la condición local o visitante. El modelo convierte las tasas en probabilidades de victoria, empate y derrota. Los puntos previstos equivalen a tres veces la probabilidad de victoria más la probabilidad de empate. Estas predicciones proceden de marcadores, sin datos de remates.", "An online Poisson regression estimates each team’s goal rate from its attack, the opposition’s defence and home or away status. The model converts those rates into win, draw and loss probabilities. Forecast points equal three times win probability plus draw probability. The predictions use scorelines, without shot data.")}</p>`+
@@ -277,7 +277,7 @@ window.LigaModules.performance = window.IndiceDemoRenderer(function (tr) {
     root.ligaEvidence=()=>{
       if(showValidation)return validation.evidence();
       const g=journey[state.ix].g;
-      return {title:club(active.id).name+' · '+state.tour.label+tr(" · J", " · MD")+state.lo+'–'+state.hi,observation:insight()+tr(" Partido seleccionado: ", " Selected match: ")+club(g.match.home).name+' '+g.match.gh+'–'+g.match.ga+' '+club(g.match.away).name+tr("; probabilidad previa de victoria para ", "; pre-match win probability for ")+club(active.id).name+': '+num(g.win*100,0)+'%.',method:tr("Modelo de Poisson actualizado por fecha, con ajuste por rival y sede. Banda central del 80% condicionada a las probabilidades 1/E/2.", "Poisson model updated by date and adjusted for opponent and venue. Central 80% interval conditional on home, draw and away probabilities."),url:source().url};
+      return {title:club(active.id).name+', '+state.tour.label+tr(", J", ", MD")+state.lo+'–'+state.hi,observation:insight()+tr(" Partido seleccionado: ", " Selected match: ")+club(g.match.home).name+' '+g.match.gh+'–'+g.match.ga+' '+club(g.match.away).name+tr("; probabilidad previa de victoria para ", "; pre-match win probability for ")+club(active.id).name+': '+num(g.win*100,0)+'%.',method:tr("Modelo de Poisson actualizado por fecha, con ajuste por rival y sede. Banda central del 80% condicionada a las probabilidades 1/E/2.", "Poisson model updated by date and adjusted for opponent and venue. Central 80% interval conditional on home, draw and away probabilities."),url:source().url};
     };
     return ()=>{stopped=true;validation?.cleanup();root.removeEventListener("pointerdown",onFocus,true);root.removeEventListener("focusin",onFocus);observer.disconnect();clearTimeout(timer);root.removeEventListener("click",onClick);root.removeEventListener("change",onChange);root.removeEventListener("keydown",onKey);root.removeEventListener("pointerover",over);root.removeEventListener("pointerout",out);delete root.ligaEvidence;};
   }

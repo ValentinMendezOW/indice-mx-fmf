@@ -26,7 +26,7 @@
       playoffCount: 0,
     });
     sourceByTournament[snapshot.id] = {
-      name: snapshot.attribution + " · " + snapshot.label,
+      name: snapshot.attribution + " (" + snapshot.label + ")",
       url: snapshot.url,
       license: recent.license.name,
       licenseUrl: recent.license.url,

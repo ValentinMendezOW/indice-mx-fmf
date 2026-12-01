@@ -41,7 +41,7 @@ window.LigaModules.pulse = window.IndiceDemoRenderer(function (tr) {
     "Red Card": tr("Roja", "Red card"),
     "Missed Penalty": tr("Penal fallado", "Missed penalty"),
     "Goal cancelled": tr("Gol anulado", "Disallowed goal"),
-    "Goal Disallowed - offside": tr("Gol anulado · fuera de lugar", "Disallowed goal · offside"),
+    "Goal Disallowed - offside": tr("Gol anulado por fuera de lugar", "Goal disallowed for offside"),
     "Penalty confirmed": tr("Penal confirmado", "Penalty confirmed"),
     "Penalty cancelled": tr("Penal anulado", "Penalty overturned"),
     "Card upgrade": tr("Revisión de tarjeta", "Card review"),
@@ -298,13 +298,13 @@ window.LigaModules.pulse = window.IndiceDemoRenderer(function (tr) {
 <summary>${tr("Cómo se calculan las frecuencias y qué cubre el archivo", "How frequencies are calculated and what the archive covers")}</summary>
 <p>${tr("En cada minuto buscamos partidos de fase regular anteriores a la fecha seleccionada con la misma diferencia de goles local menos visitante. Contamos sus resultados finales. El intervalo de Wilson del 95% describe la incertidumbre de la proporción observada. La comparación por club restringe la muestra a sus partidos en casa. Cada minuto puede reunir un grupo diferente.", "At each minute, the comparison includes earlier regular-season matches with the same home-minus-away goal difference. We count their final results. The 95% Wilson interval describes uncertainty in the observed proportion. The club filter restricts the sample to that club’s home fixtures. The comparison group can change from minute to minute.")}</p>
 <p>${tr("Un gol al 45+ se contabiliza en el 45. El corte final agrupa el minuto 90 y todo su tiempo añadido. El acta conserva la marca exacta publicada. Las fechas se expresan en hora del centro de México. La simulación desplaza la diferencia de goles en todos los cortes, manteniendo los eventos del partido observado visibles.", "A goal scored in first-half stoppage time counts at minute 45. The final cutoff includes all stoppage time after minute 90. The event log retains the published timestamp. Dates use central Mexico time. The simulation shifts the goal difference at every cutoff and keeps the actual match events visible.")}</p>
-<p>${tr("El archivo reúne", "The archive contains")} ${number(db.meta.fixtures)} ${tr("fichas y", "match records and")} ${number(db.meta.events)} ${tr("eventos.", "events.")} ${number(db.meta.eligible)} ${tr("partidos de fase regular tienen un registro que reproduce tanto el descanso como el final, sin resolución administrativa. Las 63 fichas sin marcador y las dos resoluciones administrativas quedan fuera de la comparación. Los jugadores y los árbitros se identifican tal como los nombró el proveedor. Los porcentajes representan frecuencias de la liga en cada situación.", "regular-season matches have a log that reproduces the halftime and full-time scores with no administrative ruling. The comparison excludes 63 fixtures with no score and two decided by administrative ruling. Players and referees retain the names published by the provider. Percentages represent league-wide frequencies for each match state.")} <a href="${source}" target="_blank" rel="noreferrer">${tr("Kaggle · eventos ↗", "Kaggle · events ↗")}</a> · <a href="https://www.kaggle.com/datasets/gerardojaimeescareo/ligamx-matches-2016-2022" target="_blank" rel="noreferrer">${tr("Kaggle · partidos ↗", "Kaggle · matches ↗")}</a>
+<p>${tr("El archivo reúne", "The archive contains")} ${number(db.meta.fixtures)} ${tr("fichas y", "match records and")} ${number(db.meta.events)} ${tr("eventos.", "events.")} ${number(db.meta.eligible)} ${tr("partidos de fase regular tienen un registro que reproduce tanto el descanso como el final, sin resolución administrativa. Las 63 fichas sin marcador y las dos resoluciones administrativas quedan fuera de la comparación. Los jugadores y los árbitros se identifican tal como los nombró el proveedor. Los porcentajes representan frecuencias de la liga en cada situación.", "regular-season matches have a log that reproduces the halftime and full-time scores with no administrative ruling. The comparison excludes 63 fixtures with no score and two decided by administrative ruling. Players and referees retain the names published by the provider. Percentages represent league-wide frequencies for each match state.")} <a href="${source}" target="_blank" rel="noreferrer">${tr("Eventos de Kaggle ↗", "Event data on Kaggle ↗")}</a>, <a href="https://www.kaggle.com/datasets/gerardojaimeescareo/ligamx-matches-2016-2022" target="_blank" rel="noreferrer">${tr("Partidos de Kaggle ↗", "Match data on Kaggle ↗")}</a>
 </p>
 </details>
 <dialog class="mx-dialog" id="mx-search-dialog">
 <header>
 <div>
-<div class="eyebrow">${tr("Archivo Kaggle · Liga MX varonil", "Kaggle archive · Men’s Liga MX")}</div>
+<div class="eyebrow">${tr("Archivo de la Liga MX varonil en Kaggle", "Men’s Liga MX archive on Kaggle")}</div>
 <h2>${tr("Buscar partido", "Find a match")}</h2>
 </div>
 <button data-close aria-label="${tr("Cerrar", "Close")}">×</button>
@@ -362,7 +362,7 @@ window.LigaModules.pulse = window.IndiceDemoRenderer(function (tr) {
           return (
             "<b>" +
             at +
-            "′ · " +
+            "′, " +
             number(sm.total) +
             ` ${tr("comparables", "comparable matches")}</b><br>${tr("Gana local", "Home win")} ` +
             pct(sm.counts[0], sm.total, 1) +
@@ -559,14 +559,14 @@ window.LigaModules.pulse = window.IndiceDemoRenderer(function (tr) {
           esc(eventLabel(e)) +
           "</strong> " +
           esc(db.people[e[4]] || tr("Sin jugador registrado", "Player not recorded")) +
-          " <span>· " +
+          " <span>(" +
           esc(e[2] === 0 ? match.h : match.a) +
           (db.people[e[5]]
-            ? " · " +
+            ? ", " +
               (e[3] === "goal" ? tr("Asistencia: ", "Assist: ") : "") +
               esc(db.people[e[5]])
             : "") +
-          "</span>"
+          ")</span>"
         : `<span>${tr("Sin eventos de este tipo hasta el corte.", "No events of this type by the cutoff.")}</span>`;
       el("detail-title").textContent = tr("Acta de eventos (", "Event log (") + list.length + ")";
       el("details").innerHTML =
@@ -664,8 +664,8 @@ window.LigaModules.pulse = window.IndiceDemoRenderer(function (tr) {
       el("clock").textContent = t === 90 ? "Final" : t + "′";
       el("pin").textContent = t === 90 ? "FT" : t + "′";
       el("state").textContent =
-        (t === 90 ? tr("Final · ", "Full time · ") : "") +
-        (offset ? tr("Escenario · ", "Scenario · ") : "") +
+        (t === 90 ? tr("Final, ", "Full time, ") : "") +
+        (offset ? tr("Escenario, ", "Scenario, ") : "") +
         (dif === 0
           ? tr("Marcador empatado", "Scores level")
           : tr("Local ", "Home ") +
@@ -694,7 +694,7 @@ window.LigaModules.pulse = window.IndiceDemoRenderer(function (tr) {
           mark.type = "button";
           mark.className = ["w", "d", "l"][s.outcome];
           mark.dataset.match = r.id;
-          mark.title = r.h + " " + score(...r.ft) + " " + r.a + " · " + r.day;
+          mark.title = r.h + " " + score(...r.ft) + " " + r.a + ", " + r.day;
           mark.setAttribute("aria-label", tr("Abrir ", "Open ") + mark.title);
           units.appendChild(mark);
         }
@@ -789,7 +789,7 @@ window.LigaModules.pulse = window.IndiceDemoRenderer(function (tr) {
         path +
         '" stroke="#147668" fill="none" stroke-width="2.3"/>' +
         markers +
-        `</svg><small>${tr("Diferencia de goles · 0–90′", "Goal difference · 0–90′")}</small>`;
+        `</svg><small>${tr("Diferencia de goles (0–90′)", "Goal difference (0–90′)")}</small>`;
     }
     function initialize() {
       el("home").textContent = match.h;
@@ -798,7 +798,7 @@ window.LigaModules.pulse = window.IndiceDemoRenderer(function (tr) {
         match.cut + " " + match.year + tr("  /  Jornada ", "  / Matchday ") + match.round;
       el("place").textContent =
         shortDay(match.day) +
-        "   ·   " +
+        ", " +
         (match.v === "Estadio Olímpico de Universitario"
           ? "Estadio Olímpico Universitario"
           : match.v || tr("Sede sin registrar", "Venue not recorded"));
@@ -834,11 +834,11 @@ window.LigaModules.pulse = window.IndiceDemoRenderer(function (tr) {
               esc(r.a) +
               "</b><small>" +
               shortDay(r.day) +
-              " · " +
+              ", " +
               esc(r.cut) +
               " " +
               r.year +
-              " · " +
+              ", " +
               esc(r.v || tr("Sede sin registrar", "Venue not recorded")) +
               "</small></div>" +
               (r.status === "ok"
@@ -871,13 +871,13 @@ window.LigaModules.pulse = window.IndiceDemoRenderer(function (tr) {
           "afterend",
           '<p class="mx-record"><b>' +
             shortDay(r.day) +
-            `</b> ${tr("· Árbitro:", "· Referee:")} ` +
+            `</b>. ${tr("Árbitro:", "Referee:")} ` +
             esc(r.ref || tr("Sin registrar", "Not recorded")) +
-            tr(" · Descanso: ", " · Halftime: ") +
+            tr(", Descanso: ", ", Halftime: ") +
             esc(r.ht.map((x) => x ?? "—").join("–")) +
-            " · " +
+            ", " +
             r.events.length +
-            tr(" eventos · ", " events · ") +
+            tr(" eventos, ", " events, ") +
             ({
               unplayed: tr("Programado sin marcador", "Scheduled, no score recorded"),
               award:
@@ -1086,9 +1086,9 @@ window.LigaModules.pulse = window.IndiceDemoRenderer(function (tr) {
           match.h +
           " – " +
           match.a +
-          " · " +
+          ", " +
           shortDay(match.day) +
-          " · " +
+          ", " +
           t +
           "′",
         observation:

@@ -461,7 +461,7 @@ window.LigaModules.race = window.IndiceDemoRenderer(function (tr) {
         escape(
           important
             ? clubName(important.id) +
-                " · " +
+                ", " +
                 important.from +
                 tr(".º → ", " → ") +
                 important.to +
@@ -956,7 +956,7 @@ window.LigaModules.race = window.IndiceDemoRenderer(function (tr) {
         "</select></label>" +
         `<div class="lr-matchdate">${tr("J", "MD")}` +
         normalizedRound(chosen) +
-        " · " +
+        ", " +
         date(chosen.date) +
         " <span>" +
         (!alternate ? tr("Registrado", "Recorded") : tr("Simulado", "Simulated")) +
@@ -1071,16 +1071,16 @@ window.LigaModules.race = window.IndiceDemoRenderer(function (tr) {
           : "") +
         '</p><p><a href="' +
         escape(tournamentSource().url) +
-        `" target="_blank" rel="noopener">${tr("Partidos ·", "Matches ·")} ` +
+        `" target="_blank" rel="noopener">${tr("Partidos de", "Matches from")} ` +
         escape(tournamentSource().name.replace("Colaboradores de Wikipedia en español", tr("Colaboradores de Wikipedia en español", "Contributors to Spanish Wikipedia"))) +
         "</a>" +
         (comp.rules
-          ? ' · <a href="' +
+          ? ', <a href="' +
             escape(comp.rules.url) +
             `" target="_blank" rel="noopener">${tr("Reglamento de competencia", "Competition rules")}</a>`
           : "") +
         (comp.id === "C2025"
-          ? ` · <a href="https://www.chivasdecorazon.com.mx/es/estadisticas/tabla_general/Clausura-2025" target="_blank" rel="noopener">${tr("Tabla final publicada por Guadalajara", "Final standings published by Guadalajara")}</a> · <a href="https://pumas.mx/noticias/3020/pumas-disputar%C3%A1-el-play-in-del-cl25" target="_blank" rel="noopener">${tr("Desempate documentado por Pumas", "Tiebreak documented by Pumas")}</a>`
+          ? `, <a href="https://www.chivasdecorazon.com.mx/es/estadisticas/tabla_general/Clausura-2025" target="_blank" rel="noopener">${tr("Tabla final publicada por Guadalajara", "Final standings published by Guadalajara")}</a>, <a href="https://pumas.mx/noticias/3020/pumas-disputar%C3%A1-el-play-in-del-cl25" target="_blank" rel="noopener">${tr("Desempate documentado por Pumas", "Tiebreak documented by Pumas")}</a>`
           : "") +
         `</p><div class="lr-tabwrap"><table><thead><tr><th>${tr("Lugar", "Rank")}</th><th>Club</th><th>${tr("PJ", "MP")}</th><th>${tr("G", "W")}</th><th>${tr("E", "D")}</th><th>${tr("P", "L")}</th><th>GF</th><th>${tr("GC", "GA")}</th><th>${tr("Dif.", "GD")}</th><th>Pts.</th></tr></thead><tbody>` +
         t.rows
@@ -1254,11 +1254,11 @@ window.LigaModules.race = window.IndiceDemoRenderer(function (tr) {
       tip.innerHTML =
         "<strong>" +
         escape(clubName(at.id)) +
-        " · " +
+        ", " +
         row.rank +
         `${tr('.º','')}</strong><span>${tr("J", "MD")}` +
         at.j +
-        " · " +
+        ", " +
         row.pts +
         ` ${tr("puntos", "points")}</span>` +
         (game
@@ -1440,9 +1440,9 @@ window.LigaModules.race = window.IndiceDemoRenderer(function (tr) {
     observer.observe(root);
     root.ligaEvidence = () => ({
       title:
-        tr("Carrera a la liguilla · ", "Playoff race · ") +
+        tr("Carrera a la liguilla, ", "Playoff race, ") +
         (data.tournaments.find((t) => t.id === comp.id)?.label || comp.id) +
-        tr(" · J", " · MD") +
+        tr(", J", ", MD") +
         round,
       observation:
         clubName(focus) +

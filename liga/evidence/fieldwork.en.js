@@ -162,13 +162,13 @@ window.FMF_FIELDWORK_EN = {
   "references": [
     {
       "publisher": "NIST",
-      "title": "AI Risk Management Framework 1.0 · functions and outcomes",
+      "title": "AI Risk Management Framework 1.0 (functions and outcomes)",
       "date": "2023",
       "url": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
     },
     {
       "publisher": "FIFA",
-      "title": "EPTS · tracking data exchange format",
+      "title": "EPTS tracking data exchange format",
       "date": "2026",
       "url": "https://inside.fifa.com/en/innovation/standards/epts/research-development-epts-standard-data-format"
     },
@@ -190,7 +190,7 @@ window.FMF_FIELDWORK_EN = {
         "url": "https://x.com/FMF/status/2047446307485241427"
       },
       {
-        "publisher": "TV Azteca · Mikel Arriola",
+        "publisher": "TV Azteca (Mikel Arriola)",
         "title": "The FMF commissioner explains Liga MX’s civil association",
         "date": "24 Jul 2026",
         "url": "https://www.tvazteca.com/aztecadeportes/quien-francisco-iturbide-nuevo-presidente-ejecutivo-liga-bbva-mx/"

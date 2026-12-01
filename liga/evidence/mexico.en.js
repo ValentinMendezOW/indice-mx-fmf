@@ -2,7 +2,7 @@ window.FMF_MEXICO_CASES_EN = [
   {
     "id": "mx-el-camino",
     "country": "Mexico",
-    "actor": "FMF · youth national teams · El Camino scouts",
+    "actor": "FMF, youth national teams, and El Camino scouts",
     "title": "El Camino national scouting visits",
     "category": "Talent development",
     "stage": 3,
@@ -25,7 +25,7 @@ window.FMF_MEXICO_CASES_EN = [
         "url": "https://fmf.mx/noticia/concluye-con-gran-exito-la-supercopa-2026-femenil-en-la-casa-del-futbol_2289"
       },
       {
-        "publisher": "FMF · El Camino",
+        "publisher": "FMF (El Camino)",
         "title": "National scouting calendar",
         "date": "Accessed 1 Dec 2026",
         "url": "https://elcamino.fmf.mx/"
@@ -35,7 +35,7 @@ window.FMF_MEXICO_CASES_EN = [
   {
     "id": "mx-sportian",
     "country": "Mexico",
-    "actor": "FMF’s CITEC · Sportian · clubs",
+    "actor": "FMF’s CITEC, Sportian, and clubs",
     "title": "Match analysis available to 51 clubs",
     "category": "Performance analysis",
     "stage": 2,
@@ -62,11 +62,11 @@ window.FMF_MEXICO_CASES_EN = [
   {
     "id": "mx-captura",
     "country": "Mexico",
-    "actor": "CITEC · SeeUPlay · Spiideo",
+    "actor": "CITEC, SeeUPlay, and Spiideo",
     "title": "Automated match recording",
     "category": "Video and data",
     "stage": 3,
-    "when": "October 2023 · September 2025",
+    "when": "October 2023 and September 2025",
     "finding": "In 2023 Spiideo reported 110 camera systems installed in Mexico, capturing more than 2,000 matches and 40,000 minutes of training each year. In 2025 FMF confirmed that SeeUPlay was present in all Liga MX and Liga de Expansión stadiums.",
     "boundary": "The figures describe the supplier’s 2023 network. How often coaches consult the footage and how much time it saves remain open questions.",
     "request": "Match four rounds of fixtures to the footage archive. Trace one recording from capture to the clip a coach receives.",
@@ -89,7 +89,7 @@ window.FMF_MEXICO_CASES_EN = [
   {
     "id": "mx-rendimiento",
     "country": "Mexico",
-    "actor": "Liga MX · club performance leads · national teams",
+    "actor": "Liga MX, club performance leads, and national teams",
     "title": "Club-to-national-team performance data",
     "category": "Data infrastructure",
     "stage": 2,
@@ -110,7 +110,7 @@ window.FMF_MEXICO_CASES_EN = [
   {
     "id": "mx-arbitraje",
     "country": "Mexico",
-    "actor": "Liga MX · Referees Commission · Genius Sports",
+    "actor": "Liga MX, Referees Commission, and Genius Sports",
     "title": "Semi-automated offside",
     "category": "Officiating",
     "stage": 3,
@@ -143,7 +143,7 @@ window.FMF_MEXICO_CASES_EN = [
   {
     "id": "mx-patrocinio",
     "country": "Mexico",
-    "actor": "Liga MX · TelevisaUnivision in the US · Genius Sports",
+    "actor": "Liga MX, TelevisaUnivision in the US, and Genius Sports",
     "title": "Sponsoring live match moments",
     "category": "Commercial revenue",
     "stage": 1,
@@ -170,7 +170,7 @@ window.FMF_MEXICO_CASES_EN = [
   {
     "id": "mx-fan-engagement",
     "country": "Mexico",
-    "actor": "FMF · Fan Engagement community",
+    "actor": "FMF and Fan Engagement community",
     "title": "Fan interest profiles",
     "category": "Commercial revenue",
     "stage": 1,
@@ -191,11 +191,11 @@ window.FMF_MEXICO_CASES_EN = [
   {
     "id": "mx-fan-id",
     "country": "Mexico",
-    "actor": "Liga MX · Incode · FMF as data controller",
+    "actor": "Liga MX, Incode, with FMF as data controller",
     "title": "Stadium identity and access",
     "category": "Identity and governance",
     "stage": 3,
-    "when": "Undated supplier case · July 2026",
+    "when": "Undated supplier case and July 2026",
     "finding": "Incode reported 4.7 million cumulative registrations, more than 1,300 matches and 17 stadiums. On 12 July 2026 Mexico’s Anti-Corruption and Good Governance Ministry announced an MXN 42.85 million fine against FMF concerning notice and consent for biometric data.",
     "boundary": "The case measures stadium access operations. The regulator noted that avenues of appeal existed. Legal should confirm subsequent developments and remediation.",
     "request": "Review each system’s purpose, notice versions and authorization records with Legal and Operations. Use aggregate admission counts.",
@@ -218,7 +218,7 @@ window.FMF_MEXICO_CASES_EN = [
   {
     "id": "mx-app",
     "country": "Mexico",
-    "actor": "FMF · Valtech",
+    "actor": "FMF and Valtech",
     "title": "Direct fan relationships",
     "category": "Commercial infrastructure",
     "stage": 3,
@@ -239,7 +239,7 @@ window.FMF_MEXICO_CASES_EN = [
   {
     "id": "mx-contenidos",
     "country": "Mexico",
-    "actor": "Club América · WSC Sports",
+    "actor": "Club América and WSC Sports",
     "title": "Automated clips for club channels",
     "category": "Content",
     "stage": 3,
@@ -260,7 +260,7 @@ window.FMF_MEXICO_CASES_EN = [
   {
     "id": "mx-ai-pro",
     "country": "Mexico",
-    "actor": "Men’s national team · FIFA and Lenovo tournament service",
+    "actor": "Men’s national team and FIFA and Lenovo tournament service",
     "title": "Opponent analysis during the World Cup",
     "category": "Performance analysis",
     "stage": 3,
@@ -281,7 +281,7 @@ window.FMF_MEXICO_CASES_EN = [
   {
     "id": "mx-citec",
     "country": "Mexico",
-    "actor": "FMF and Liga MX · CITEC",
+    "actor": "FMF, Liga MX, and CITEC",
     "title": "Coordination of sports technology suppliers",
     "category": "Institutional capability",
     "stage": 3,

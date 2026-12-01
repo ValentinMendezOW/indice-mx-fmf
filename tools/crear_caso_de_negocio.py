@@ -45,19 +45,19 @@ SCOUT_SOURCE = "https://fmf.mx/noticia/las-visorias-el-camino-de-la-fmf-llegan-a
 
 def capability_rows():
     return [
-        (tr("Visoría nacional", "National scouting"), tr("FMF · Selecciones", "FMF · National Teams"),
+        (tr("Visoría nacional", "National scouting"), tr("Selecciones Nacionales de la FMF", "FMF National Teams"),
          tr("Decidir dónde volver, qué observaciones faltan y quién requiere seguimiento antes de un campamento.", "Decide where to return, which observations are missing and who needs follow-up before a camp."),
          tr("Tiempo hasta la segunda observación. Cobertura por estado, categoría y rama.", "Time to a second observation. Coverage by state, age group and gender.")),
-        (tr("Preparar un rival", "Opponent preparation"), tr("FMF · Cuerpo técnico y CITEC", "FMF · Technical staff and CITEC"),
+        (tr("Preparar un rival", "Opponent preparation"), tr("Cuerpo técnico de la FMF y CITEC", "FMF technical staff and CITEC"),
          tr("Localizar jugadas, revisar el video y entregar al entrenador un informe validado antes de la sesión.", "Find relevant plays, review footage and deliver an approved briefing to the coach before training."),
          tr("Minutos por informe aprobado, correcciones y capacidad de cubrir más rivales.", "Minutes per approved briefing, corrections and capacity to cover more opponents.")),
-        (tr("Derechos de selección", "National-team rights"), tr("FMF · Comercial y Finanzas", "FMF · Commercial and Finance"),
+        (tr("Derechos de selección", "National-team rights"), tr("Áreas comercial y financiera de la FMF", "FMF Commercial and Finance"),
          tr("Cotizar un activo de selección con titular, territorio y reparto confirmados. Comercial autoriza la oferta.", "Price a national-team asset with confirmed ownership, territory and revenue share. Commercial approves the offer."),
          tr("Margen incremental cobrado por oportunidad elegible, tras costos y ventas desplazadas.", "Incremental contribution collected per eligible opportunity after costs and displaced sales.")),
-        (tr("Calendario y sedes", "Fixtures and venues"), tr("Liga MX · Operador del torneo", "Liga MX · Competition operator"),
+        (tr("Calendario y sedes", "Fixtures and venues"), tr("Operador del torneo de Liga MX", "Liga MX competition operator"),
          tr("Analizar el calendario, la clasificación y la asistencia para decidir con el organizador cómo operar una jornada.", "Analyse fixtures, standings and attendance with the competition organiser to plan matchday operations."),
          tr("Costo operativo por jornada comparable e incidencias del organizador.", "Operating costs per comparable matchday and incidents recorded by the organiser.")),
-        (tr("Decisiones del club", "Club decisions"), tr("Club · Dirección deportiva", "Club · Sporting director"),
+        (tr("Decisiones del club", "Club decisions"), tr("Dirección deportiva del club", "Club sporting director"),
          tr("El club gestiona el plantel y su academia. La FMF acuerda cualquier intercambio de datos para sus selecciones.", "The club manages its squad and academy. FMF agrees any data exchange needed for national-team decisions."),
          tr("Indicador del club para contratación o desarrollo. FMF mide el uso en su propio proceso.", "Club-owned recruitment or development metric. FMF measures use in its own process.")),
     ]
@@ -161,7 +161,7 @@ def second_page(c, example):
     top=192
     box(c, LEFT, top, RIGHT-LEFT, 173, DARK)
     text(c, LEFT+14, top+13, tr("Cuenta del operador", "The operator’s economics"), 24, "Headline", "#fff9e7")
-    text(c, RIGHT-14, top+21, tr("SUPUESTOS EDITABLES · MXN", "ILLUSTRATIVE ASSUMPTIONS · MXN"), 8.4, "Semibold", GOLD, "right")
+    text(c, RIGHT-14, top+21, tr("SUPUESTOS EDITABLES (MXN)", "ILLUSTRATIVE ASSUMPTIONS (MXN)"), 8.4, "Semibold", GOLD, "right")
     ledger=[(tr("Precio cotizado al patrocinador", "Sponsor fee quoted"), pesos(f["fee"])),
             (tr(f"Ingreso del operador según reparto ilustrativo del {f['sharePct']}%", f"Operator revenue at an illustrative {f['sharePct']}% share"), pesos(f["operatorRevenue"])),
             (tr(f"{example['slots']} activaciones a {pesos(f['perFixture'])} cada una", f"{example['slots']} activations at {pesos(f['perFixture'])} each"), pesos(-f["variableCost"])),
@@ -201,7 +201,7 @@ def build(lang):
     out = ROOT / "output/pdf" / OUTPUTS[lang]
     out.parent.mkdir(parents=True, exist_ok=True)
     c=Canvas(str(out), pagesize=letter, pageCompression=True)
-    c.setTitle(tr("¿Qué gana la Federación? · Capacidades y retorno", "Where can FMF create value? · Capabilities and returns"))
+    c.setTitle(tr("¿Qué gana la Federación? Capacidades y retorno", "Where can FMF create value? Capabilities and returns"))
     c.setAuthor("Índice MX")
     c.setSubject(tr("Decisiones comerciales, deportivas y operativas para la FMF", "Commercial, sporting and operating decisions for FMF"))
     first_page(c)

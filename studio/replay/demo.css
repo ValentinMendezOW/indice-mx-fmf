@@ -476,6 +476,11 @@
 .rp-method-content p {
   margin: 7px 0;
 }
+.rp-method-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
 .rp-method-content a {
   color: #8de1d4;
   text-underline-offset: 3px;

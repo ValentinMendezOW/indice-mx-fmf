@@ -3,7 +3,7 @@
   const {t,esc,external}=window.FMFClient;
   const sources={fmf:'https://fmf.mx/noticia/10-anos-mas-al-lado-del-corazon-adidas-anuncia-la-extension-de-su-alianza-con-la-federacion-mexicana-de-futbol_2139',sum:'https://www.mlssoccer.com/sum/'};
   const assets=[
-    ['Activación de selección nacional en México','National-team activation in Mexico','Comprobar titular, exclusividad de categoría y territorio. La FMF anunció la extensión de su alianza con adidas hasta 2034.','Check the rights holder, category exclusivity and territory. FMF announced an extension of its adidas partnership through 2034.',sources.fmf,'FMF · adidas'],
+    ['Activación de selección nacional en México','National-team activation in Mexico','Comprobar titular, exclusividad de categoría y territorio. La FMF anunció la extensión de su alianza con adidas hasta 2034.','Check the rights holder, category exclusivity and territory. FMF announced an extension of its adidas partnership through 2034.',sources.fmf,'adidas'],
     ['Activación en MexTour o MexTour W','MexTour or MexTour W activation','Soccer United Marketing declara derechos comerciales exclusivos en Estados Unidos para MexTour y MexTour W. Revisar autorización, categoría y reparto en el contrato.','Soccer United Marketing identifies exclusive U.S. commercial rights for MexTour and MexTour W. Check approval, category and contractual revenue share.',sources.sum,'Soccer United Marketing'],
     ['Licencia de un clip de selecciones','National-team clip licence','Solicitar cadena de derechos del clip, fecha de expiración, territorios y uso autorizado. El archivo disponible y sus condiciones se validan con Contenidos y Jurídico.','Request the clip’s chain of title, expiry, territories and permitted use. Content and Legal must confirm the available archive and its terms.',null,'']
   ];
@@ -28,14 +28,14 @@
     function render(){
       const a=assets[state.asset],r=line();
       room.querySelector('[data-asset]').value=state.asset;
-      room.querySelector('.fd-rights-scope').innerHTML=`<p>${t(a[2],a[3])}</p>${a[4]?external(a[4],a[5]):''}`;
+      room.querySelector('.fd-rights-scope').innerHTML=`<p>${t(a[2],a[3])}</p>${a[4]?external(a[4],a[4]===sources.fmf?t('Alianza de la FMF con adidas','FMF’s partnership with adidas'):a[5]):''}`;
       inputs.forEach(([k])=>{room.querySelector(`[name="${k}"]`).value=r[k];});
       room.querySelector('[data-confirm]').checked=r.verified;calculate();
     }
     room.querySelector('[data-asset]').onchange=e=>{state.asset=Number(e.target.value);render();};
     inputs.forEach(([k])=>{room.querySelector(`[name="${k}"]`).oninput=e=>{line()[k]=e.target.value;calculate();};});
     room.querySelector('[data-confirm]').onchange=e=>{line().verified=e.target.checked;calculate();};
-    room.ligaEvidence=()=>{const a=assets[state.asset],net=calculate();return {title:t(a[0],a[1]),observation:net===null?t('Revisión comercial pendiente.','Commercial review pending.'):t('Margen modelado · ','Modelled margin · ')+money(net),method:t('Supuestos introducidos por el usuario, sujetos a validación contractual.','User-supplied assumptions subject to contract verification.'),url:a[4]||''};};
+    room.ligaEvidence=()=>{const a=assets[state.asset],net=calculate();return {title:t(a[0],a[1]),observation:net===null?t('Revisión comercial pendiente.','Commercial review pending.'):t('Margen estimado de ','Estimated margin of ')+money(net),method:t('Supuestos introducidos por el usuario, sujetos a validación contractual.','User-supplied assumptions subject to contract verification.'),url:a[4]||''};};
     render();
   };
 })();

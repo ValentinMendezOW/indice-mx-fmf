@@ -96,14 +96,16 @@ def paired(pdf, left, right, top, full=CONTENT):
 def source_row(pdf, source, x, top, width):
     link = escape(source['url'], {'"': '&quot;'})
     date = source.get('date', '')
-    title = ' · '.join(str(s) for s in (source['publisher'], source['title'], date) if s)
+    title = f"{source['publisher']}, {source['title']}"
+    if date:
+        title += f" ({date})"
     markup = f'<link href="{link}" color="{TEAL}"><u>{escape(title)}</u></link>'
     return text(pdf, markup, x, top, width, size=8.4, leading=10.8, markup=True)
 
 
 def case_block(pdf, item, top):
     rule(pdf, LEFT, top, RIGHT, TEAL, 1.2)
-    line = f"{item['country']} · {item['actor']}    /    {item['when']}    /    {tr(STAGES_ES, STAGES_EN)[item['stage']-1]}"
+    line = f"{item['country']}, {item['actor']}    /    {item['when']}    /    {tr(STAGES_ES, STAGES_EN)[item['stage']-1]}"
     y = text(pdf, line, LEFT, top+7, CONTENT, size=8.7, face="Bold", color=SECOND)
     y = text(pdf, item['title'], LEFT, y+3, CONTENT, size=22, leading=24, face="Display", color=DARK)
     y = text(pdf, item['finding'], LEFT, y+4, CONTENT, size=10.7, leading=14.6)

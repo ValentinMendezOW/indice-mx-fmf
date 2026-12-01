@@ -282,7 +282,7 @@
           mini(c) +
           "<span><small>MEX / " +
           c.opponentCode +
-          " · " +
+          ", " +
           (Math.floor((c.clock + c.duration) / 60) + 1) +
           "′</small><b>" +
           esc(
@@ -306,9 +306,9 @@
       nf.format(model.actions) +
       " acciones de " +
       nf.format(model.matches) +
-      ' partidos de las cinco grandes ligas europeas de 2017/18. Para cada zona, contamos goles en remates de jugada y traslados completados a cada destino, y dividimos por los remates y traslados intentados. Iteramos hasta convergencia. Los traslados fallidos terminan la cadena, y los partidos de este Mundial quedan fuera del ajuste.</p><p>El cambio de xT es la diferencia entre el valor de las dos zonas, en puntos porcentuales de probabilidad de gol de la posesión modelada. Comparar destinos presupone que el pase llega. La presión defensiva y la probabilidad de completar un pase concreto requieren datos adicionales.</p><p><a href="' +
+      ' partidos de las cinco grandes ligas europeas de 2017/18. Para cada zona, contamos goles en remates de jugada y traslados completados a cada destino, y dividimos por los remates y traslados intentados. Iteramos hasta convergencia. Los traslados fallidos terminan la cadena, y los partidos de este Mundial quedan fuera del ajuste.</p><p>El cambio de xT es la diferencia entre el valor de las dos zonas, en puntos porcentuales de probabilidad de gol de la posesión modelada. Comparar destinos presupone que el pase llega. La presión defensiva y la probabilidad de completar un pase concreto requieren datos adicionales.</p><div class="rp-method-links"><a href="' +
       source +
-      '" target="_blank" rel="noopener">Wyscout · Pappalardo y Massucco</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://www.nature.com/articles/s41597-019-0247-7" target="_blank" rel="noopener">Artículo científico</a> · <a href="https://doi.org/10.1145/3343172" target="_blank" rel="noopener">PlayeRank</a> · <a href="https://karun.in/blog/expected-threat.html" target="_blank" rel="noopener">Fundamento de xT</a>.</p>';
+      '" target="_blank" rel="noopener">Datos de Wyscout (Pappalardo y Massucco)</a> <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> <a href="https://www.nature.com/articles/s41597-019-0247-7" target="_blank" rel="noopener">Artículo científico</a> <a href="https://doi.org/10.1145/3343172" target="_blank" rel="noopener">PlayeRank</a> <a href="https://karun.in/blog/expected-threat.html" target="_blank" rel="noopener">Fundamento de xT</a></div>';
     function positionAt(t) {
       let i = 0;
       while (i + 1 < clip.events.length && clip.events[i + 1].t <= t + 0.0005)
@@ -572,7 +572,7 @@
             " " +
             y +
             ')" class="rp-mark" aria-hidden="true"><title>' +
-            esc(a.player + " · " + a.label) +
+            esc(a.player + ", " + a.label) +
             '</title><circle r="12" fill="transparent"/><circle r="7.2" fill="' +
             fill +
             '" stroke="' +
@@ -593,7 +593,7 @@
       const fontSize = mobile ? 15 : 10.5;
       const [ax, ay] = view(e.start),
         name = e.player.split(" ").at(-1),
-        short = mobile ? name : name + " · " + (e.goal ? "Gol" : e.label);
+        short = mobile ? name : name + ", " + (e.goal ? "Gol" : e.label);
       const w = Math.max(94, short.length * fontSize * 0.57 + 14),
         left = Math.max(8, Math.min(816 - w, ax - w * 0.5)),
         above = ay > 88,
@@ -797,7 +797,7 @@
       els.pitch.removeEventListener("keydown", keydown);
     }
     root.studioEvidence = () => ({
-      title: clip.title + " · " + clock(clip.clock + time),
+      title: clip.title + ", " + clock(clip.clock + time),
       observation: annotation(clip.events[index]),
       method:
         "Wyscout, Mundial 2018. xT de " +
