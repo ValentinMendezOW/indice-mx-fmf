@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132c30"><title>Índice MX · Observatorio de futbol</title>
+<link rel="stylesheet" href="liga/shell.css">
+<link rel="stylesheet" href="liga/pulse/demo.css">
+<link rel="stylesheet" href="liga/race/demo.css">
+<link rel="stylesheet" href="liga/performance/demo.css">
+<link rel="stylesheet" href="liga/archive/demo.css">
+<link rel="stylesheet" href="liga/archive/attendance.css">
+<link rel="stylesheet" href="liga/evidence/demo.css">
+<link rel="stylesheet" href="liga/commercial/demo.css">
+<link rel="stylesheet" href="liga/value/demo.css">
+</head><body>
+<a class="skip" href="#workspace">Ir al análisis</a>
+<header class="mast"><div class="mast-inner"><a class="wordmark" href="#pulse" aria-label="Índice MX, pulso del partido"><i class="im-mark" aria-hidden="true"><b></b><b></b><b></b></i>ÍNDICE<span>MX</span></a><div class="mast-purpose">Observatorio de futbol mexicano</div><button id="notes-toggle" class="mast-action" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 5h12v16l-6-4-6 4z"/></svg>Cuaderno <b id="note-count">0</b></button></div></header>
+<nav class="route-nav" aria-label="Vistas del observatorio"><div class="route-inner">
+<a href="#pulse" data-route="pulse">Pulso del partido</a><a href="#race" data-route="race">Carrera a la liguilla</a><a href="#performance" data-route="performance">Rendimiento</a><a href="#commercial" data-route="commercial">Patrocinios</a><a href="#archive" data-route="archive">Territorio</a><a href="#value" data-route="value">Valor para la FMF</a><a href="#evidence" data-route="evidence">Diagnóstico FMF <span aria-hidden="true">↗</span></a>
+</div></nav>
+<main class="work" id="workspace" tabindex="-1"><section id="view-head"></section><section id="room"></section><div class="capture-row" hidden><button id="capture" type="button">＋ Guardar hallazgo en el cuaderno</button><span role="status" id="capture-status"></span><a id="capability-link" hidden>Qué decisión permite tomar ↗</a></div></main>
+<footer class="colophon"><b>ÍNDICE MX</b><span>Archivo de Liga MX varonil · Resultados 2010–2026 · Eventos 2016–2023</span><a href="#evidence">Fuentes y método ↗</a></footer>
+<a id="research-pdf" hidden href="output/pdf/Diagnostico-IA-FMF.pdf" download="Diagnostico-IA-FMF.pdf">Descargar diagnóstico</a>
+<a id="value-pdf" hidden href="output/pdf/Capacidades-y-retorno-FMF.pdf" download="Capacidades-y-retorno-FMF.pdf">Descargar caso de negocio</a>
+<dialog id="notebook" class="drawer"><header><div><div class="eyebrow">Sesión de trabajo</div><h2>Cuaderno de hallazgos</h2></div><button data-close aria-label="Cerrar">×</button></header><div id="note-items"></div><button id="notes-download">Descargar cuaderno (.txt)</button></dialog>
+<script src="liga/vendor/echarts.common.min.js"></script>
+<script src="research.js"></script>
+<script src="liga/data/matches.js"></script>
+<script src="liga/data/audit.js"></script>
+<script src="liga/data/holdout.js"></script>
+<script src="liga/data/explorer.js"></script>
+<script src="liga/pulse/data.js"></script>
+<script src="liga/performance/model.js"></script>
+<script src="liga/performance/validation-data.js"></script>
+<script src="liga/performance/validation.js"></script>
+<script src="liga/pulse/demo.js"></script>
+<script src="liga/race/demo.js"></script>
+<script src="liga/performance/demo.js"></script>
+<script src="liga/archive/data.js"></script>
+<script src="liga/archive/demo.js"></script>
+<script src="liga/archive/attendance.js"></script>
+<script src="liga/evidence/demo.js"></script>
+<script src="liga/commercial/model.js"></script>
+<script src="liga/commercial/demo.js"></script>
+<script src="liga/value/demo.js"></script>
+<script src="liga/shell.js"></script>
+</body></html>

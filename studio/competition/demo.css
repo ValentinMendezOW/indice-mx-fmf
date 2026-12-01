@@ -1,0 +1,908 @@
+.cs-shell {
+  --cs-bg: #11212c;
+  --cs-ink: #edf5f1;
+  --cs-dim: #a0b4bd;
+  --cs-line: #354853;
+  --cs-teal: #63e8d3;
+  --cs-gold: #ffcd72;
+  color: var(--cs-ink);
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+  max-width: 100%;
+}
+.cs-shell,
+.cs-shell * {
+  box-sizing: border-box;
+}
+.cs-shell button,
+.cs-shell select,
+.cs-shell input {
+  font: inherit;
+}
+.cs-shell button,
+.cs-shell select {
+  cursor: pointer;
+}
+.cs-shell :focus-visible {
+  outline: 2px solid var(--cs-gold);
+  outline-offset: 4px;
+}
+.cs-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #172834;
+  border: 1px solid var(--cs-line);
+  border-bottom: 0;
+}
+.cs-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.cs-filter > span {
+  font-size: 12px;
+  color: var(--cs-dim);
+}
+.cs-filter select {
+  background: #10212c;
+  border: 1px solid #546774;
+  border-radius: 4px;
+  color: var(--cs-ink);
+  padding: 8px 26px 8px 10px;
+  max-width: 100%;
+  color-scheme: dark;
+  font-size: 13px;
+}
+.cs-run,
+.cs-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 37px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 7px 13px;
+}
+.cs-run {
+  background: var(--cs-gold);
+  color: #282515;
+  border: 1px solid #ffe0a1;
+}
+.cs-run:hover {
+  background: #ffe1a3;
+}
+.cs-reset {
+  background: transparent;
+  color: var(--cs-dim);
+  border: 0;
+  margin-left: auto;
+}
+.cs-reset:hover {
+  color: var(--cs-ink);
+}
+.cs-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  border: 1px solid var(--cs-line);
+  overflow: hidden;
+  background: var(--cs-bg);
+}
+.cs-chart-panel,
+.cs-draw {
+  min-width: 0;
+  padding: 23px 24px 20px;
+}
+.cs-chart-panel {
+  background: radial-gradient(
+    ellipse at 43% 71%,
+    #1d3b44 0,
+    #132a35 40%,
+    #11212b 80%
+  );
+}
+.cs-draw {
+  border-left: 1px solid var(--cs-line);
+  background: #14242e;
+}
+.cs-panel-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.cs-panel-title h2 {
+  font:
+    600 clamp(24px, 2.4vw, 34px) / 1 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: -0.018em;
+  color: var(--cs-ink);
+  margin: 5px 0 0;
+}
+.cs-caption {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--cs-dim);
+}
+.cs-count {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--cs-teal);
+}
+.cs-count strong {
+  font:
+    600 30px/1 "Barlow Condensed",
+    sans-serif;
+}
+.cs-count span {
+  font-size: 11px;
+  color: var(--cs-dim);
+}
+.cs-plot {
+  width: 100%;
+  margin: 8px 0 2px;
+}
+.cs-plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 184px;
+  overflow: visible;
+}
+.cs-grid {
+  fill: none;
+  stroke: #58717b;
+  stroke-opacity: 0.35;
+  stroke-width: 0.7;
+  stroke-dasharray: 2 4;
+}
+.cs-grid-ticks text {
+  font:
+    11px "DM Sans",
+    sans-serif;
+  fill: #a2b5bf;
+}
+.cs-axis {
+  font:
+    12px "DM Sans",
+    sans-serif;
+  fill: #b6c7cc;
+}
+.cs-curve {
+  fill: none;
+  stroke: #57d4c5;
+  stroke-width: 1.5;
+  stroke-opacity: 0.85;
+  stroke-linejoin: round;
+}
+.cs-point {
+  fill: #93c3ce;
+  opacity: 0.7;
+  cursor: pointer;
+  stroke: transparent;
+  stroke-width: 5;
+}
+.cs-point:hover {
+  fill: #fff;
+  opacity: 1;
+  stroke: #6edbc650;
+}
+.cs-muted-point {
+  fill: #61707b;
+  opacity: 0.2;
+}
+.cs-reference,
+.cs-current,
+.cs-curve,
+.cs-repath {
+  pointer-events: none;
+}
+.cs-reference {
+  fill: none;
+  stroke: var(--cs-gold);
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+}
+.cs-center {
+  fill: var(--cs-teal);
+  stroke: #e0fff9;
+  stroke-width: 1.5;
+}
+.cs-halo {
+  fill: #5ae9d52a;
+}
+.cs-repath {
+  stroke: #a5fff2;
+  stroke-width: 2;
+  stroke-dasharray: 4 5;
+  animation: cs-line 0.6s ease-out forwards;
+}
+@keyframes cs-line {
+  0% {
+    stroke-opacity: 1;
+    stroke-dashoffset: 25;
+  }
+  100% {
+    stroke-opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+.cs-legend {
+  display: flex;
+  align-items: center;
+  gap: 7px 14px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+  color: #bbccd1;
+  font-size: 10px;
+}
+.cs-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.cs-ring {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.8px dashed var(--cs-gold);
+}
+.cs-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cs-teal);
+}
+.cs-frontier {
+  width: 14px;
+  border-top: 2px solid var(--cs-teal);
+}
+.cs-explore {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--cs-line);
+  padding-top: 11px;
+  font-size: 11px;
+  color: var(--cs-dim);
+}
+.cs-explore span {
+  white-space: nowrap;
+}
+.cs-explore input {
+  min-width: 30px;
+  flex: 1;
+  accent-color: var(--cs-teal);
+  height: 17px;
+  cursor: pointer;
+}
+.cs-explore output {
+  font-size: 10px;
+  min-width: 55px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.cs-mode {
+  font-size: 10px;
+  color: #ffdaa3;
+  text-align: right;
+  white-space: nowrap;
+  border: 1px solid #8c7350;
+  border-radius: 3px;
+  padding: 3px 7px;
+}
+.cs-match-grid {
+  margin: 20px 0 16px;
+}
+.cs-grid-label,
+.cs-match-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+  align-items: stretch;
+}
+.cs-grid-label {
+  padding: 0 0 8px;
+  color: var(--cs-dim);
+  font-size: 10px;
+  font-weight: 500;
+}
+.cs-grid-label span:first-child {
+  font-size: 9px;
+}
+.cs-match-row {
+  min-height: 60px;
+  align-items: stretch;
+  border-top: 1px solid var(--cs-line);
+  padding: 7px 0;
+}
+.cs-match-row:last-child {
+  border-bottom: 1px solid var(--cs-line);
+}
+.cs-block {
+  align-self: center;
+  color: #9eb1bb;
+  font:
+    500 20px "Barlow Condensed",
+    sans-serif;
+}
+.cs-fixture {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  text-align: left;
+  color: var(--cs-ink);
+  border: 1px solid transparent;
+  padding: 3px 4px;
+  background: transparent;
+  border-radius: 4px;
+}
+.cs-fixture:hover {
+  background: #273945;
+}
+.cs-fixture.cs-locked {
+  background: #24433f;
+  border-color: #608e7d;
+}
+.cs-colors {
+  height: 28px;
+  width: 5px;
+  flex: none;
+  border-radius: 1px;
+  background: linear-gradient(
+    to bottom,
+    var(--kit1) 0 60%,
+    var(--kit2) 60% 100%
+  );
+}
+.cs-clubname {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cs-clubname strong {
+  font:
+    600 clamp(16px, 1.6vw, 22px) / 1.1 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: -0.01em;
+}
+.cs-clubname small {
+  color: var(--cs-dim);
+  font-size: 10px;
+  line-height: 1.4;
+}
+.cs-lockicon {
+  margin-left: auto;
+  align-self: center;
+  color: #8da3ac;
+  opacity: 0.7;
+  display: flex;
+}
+.cs-locked .cs-lockicon {
+  color: var(--cs-teal);
+  opacity: 1;
+}
+.cs-resolved .cs-match-row {
+  animation: cs-draw 0.42s both ease-out;
+  animation-delay: calc(var(--row) * 50ms);
+}
+@keyframes cs-draw {
+  0% {
+    transform: translateY(5px);
+    opacity: 0.35;
+    background: #4be3cc25;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+    background: transparent;
+  }
+}
+.cs-pin-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--cs-dim);
+  font-size: 11px;
+}
+.cs-pin-note svg {
+  flex: none;
+}
+.cs-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0;
+  background: #0f1d27;
+  border: 1px solid var(--cs-line);
+  border-top: 0;
+  padding: 18px 0;
+}
+.cs-stat {
+  padding: 0 22px;
+  min-width: 0;
+  border-left: 1px solid var(--cs-line);
+}
+.cs-stat:first-child {
+  border-left: 0;
+}
+.cs-stat > span,
+.cs-stat small {
+  display: block;
+  font-size: 11px;
+  color: var(--cs-dim);
+}
+.cs-stat > div {
+  margin: 3px 0 1px;
+}
+.cs-stat strong {
+  font:
+    600 clamp(27px, 3vw, 41px) / 1 "Barlow Condensed",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.cs-stat b {
+  font-size: 12px;
+  color: #bbc8cc;
+  font-weight: 500;
+}
+.cs-stat .cs-less {
+  color: var(--cs-teal);
+}
+.cs-stat .cs-more {
+  color: var(--cs-gold);
+}
+.cs-method {
+  margin-top: 12px;
+  color: var(--cs-dim);
+  font-size: 12px;
+  background: #11212c;
+  border: 1px solid var(--cs-line);
+  padding: 10px 14px;
+}
+.cs-method summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--cs-ink);
+}
+.cs-method p {
+  max-width: 96ch;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 9px 0;
+  color: var(--cs-dim);
+}
+.cs-sources {
+  display: flex;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+}
+.cs-method a {
+  color: var(--cs-teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 1000px) {
+  .cs-chart-panel,
+  .cs-draw {
+    padding: 18px 14px;
+  }
+  .cs-grid-label,
+  .cs-match-row {
+    grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2px;
+  }
+  .cs-fixture {
+    gap: 5px;
+  }
+  .cs-lockicon svg {
+    width: 11px;
+  }
+  .cs-controls {
+    gap: 8px;
+  }
+  .cs-filter {
+    gap: 5px;
+  }
+  .cs-filter select {
+    padding-right: 6px;
+  }
+}
+@media (max-width: 760px) {
+  .cs-workspace {
+    grid-template-columns: 1fr;
+  }
+  .cs-draw {
+    border-left: 0;
+    border-top: 1px solid var(--cs-line);
+  }
+  .cs-chart-panel,
+  .cs-draw {
+    padding: 16px;
+  }
+  .cs-controls {
+    flex-wrap: wrap;
+  }
+  .cs-filter {
+    flex: 1 1 38%;
+    align-items: stretch;
+    gap: 3px;
+    flex-direction: column;
+  }
+  .cs-run {
+    flex: 1 1 50%;
+  }
+  .cs-reset {
+    margin-left: 0;
+  }
+  .cs-match-grid {
+    margin: 14px 0 9px;
+  }
+  .cs-grid-label,
+  .cs-match-row {
+    grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .cs-match-row {
+    min-height: 51px;
+  }
+  .cs-clubname strong {
+    font-size: 20px;
+  }
+  .cs-legend {
+    margin: 6px 0 10px;
+  }
+  .cs-summary {
+    padding: 13px 0;
+  }
+  .cs-stat {
+    padding: 0 9px;
+  }
+  .cs-stat > span,
+  .cs-stat small {
+    font-size: 10px;
+  }
+  .cs-explore {
+    gap: 5px;
+  }
+  .cs-panel-title h2 {
+    font-size: 27px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-shell * {
+    animation: none !important;
+  }
+}
+.cs-decision {
+  margin-top: 20px;
+  border-left: 2px solid var(--cs-gold);
+  padding: 0 0 0 12px;
+}
+.cs-decision > span {
+  font-size: 10px;
+  color: var(--cs-gold);
+}
+.cs-decision p {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #d7e4e5;
+  margin: 4px 0 0;
+  max-width: 43ch;
+}
+.cs-league-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 37px;
+  color: var(--cs-teal);
+  background: #18323a;
+  border: 1px solid #42645f;
+  border-radius: 4px;
+  padding: 7px 12px;
+  font-size: 13px !important;
+}
+.cs-league-action:hover {
+  background: #214741;
+}
+.cs-league[hidden] {
+  display: none;
+}
+.cs-league {
+  background: #12232e;
+  border: 1px solid var(--cs-line);
+  border-top: 0;
+  padding: 21px 24px 17px;
+  scroll-margin: 20px;
+}
+.cs-league-head,
+.cs-league-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+.cs-league-head {
+  align-items: center;
+  margin-bottom: 14px;
+}
+.cs-league-head h2 {
+  font:
+    600 clamp(24px, 2.4vw, 34px) / 1 "Barlow Condensed",
+    sans-serif;
+  color: var(--cs-ink);
+  margin: 4px 0 0;
+}
+.cs-league-total {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  flex: none;
+}
+.cs-league-total strong {
+  font:
+    600 28px/1 "Barlow Condensed",
+    sans-serif;
+  color: var(--cs-teal);
+}
+.cs-league-total small {
+  font:
+    400 12px "DM Sans",
+    sans-serif;
+}
+.cs-league-total span {
+  font-size: 10px;
+  color: var(--cs-dim);
+}
+.cs-league-tablewrap {
+  flex: 1.6;
+  min-width: 0;
+}
+.cs-matrix {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  line-height: 1.1;
+  margin: 0;
+}
+.cs-matrix th {
+  font-size: 10px;
+  font-weight: 500;
+  color: #b0c3c9;
+  padding: 4px 1px;
+  text-align: center;
+}
+.cs-matrix th:first-child {
+  text-align: left;
+  width: 90px;
+}
+.cs-matrix td {
+  padding: 0 2px;
+  border: 0;
+}
+.cs-matrix tr {
+  border-bottom: 1px solid #3d535a50;
+}
+.cs-matrix tbody tr:nth-child(3n) {
+  border-bottom: 1px solid var(--cs-line);
+}
+.cs-matrix td:nth-child(5),
+.cs-matrix td:nth-child(8) {
+  border-left: 1px solid var(--cs-line);
+}
+.cs-matrix .cs-focal {
+  background: #1e3d43;
+  color: #b2fff1;
+}
+.cs-cell {
+  display: block;
+  width: 100%;
+  font:
+    700 17px/1 "DM Sans",
+    sans-serif !important;
+  background: transparent;
+  border: 0;
+  color: #a8bac1;
+  border-radius: 2px;
+  min-height: 25px;
+  padding: 2px 0;
+  cursor: pointer;
+}
+.cs-a-host {
+  color: var(--cs-teal);
+}
+.cs-b-host {
+  color: var(--cs-gold);
+}
+.cs-no-game {
+  color: #6e7f89;
+}
+.cs-cell:hover,
+.cs-cell[aria-pressed="true"] {
+  background: #355360;
+}
+.cs-matrix-legend {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 8px 0;
+  font-size: 10px;
+  color: var(--cs-dim);
+}
+.cs-matrix-legend b {
+  color: var(--cs-teal);
+  margin-right: 3px;
+}
+.cs-matrix-legend span:nth-child(2) b {
+  color: var(--cs-gold);
+}
+.cs-league-info {
+  flex: 1;
+  max-width: 305px;
+  border-left: 1px solid var(--cs-line);
+  padding: 4px 0 0 20px;
+}
+.cs-league-kpis {
+  display: flex;
+  gap: 15px;
+  color: var(--cs-dim);
+  font-size: 11px;
+}
+.cs-league-kpis strong {
+  font:
+    600 29px/1 "Barlow Condensed",
+    sans-serif;
+  color: var(--cs-ink);
+  padding-right: 2px;
+}
+.cs-league-info dl {
+  margin: 11px 0;
+  font-size: 12px;
+}
+.cs-league-info dt {
+  color: var(--cs-dim);
+  font-size: 10px;
+  padding-top: 7px;
+}
+.cs-league-info dd {
+  color: var(--cs-ink);
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+.cs-league-info > p {
+  font-size: 11px;
+  color: var(--cs-dim);
+  line-height: 1.5;
+  max-width: 35ch;
+}
+.cs-league-note {
+  color: #bdece3;
+  line-height: 1.4;
+  font-size: 12px;
+  border-top: 1px solid var(--cs-line);
+  padding: 10px 0 0;
+  min-height: 29px;
+}
+.cs-appear tr {
+  animation: cs-draw 0.35s both ease-out;
+  animation-delay: calc(var(--i, 0) * 28ms);
+}
+@media (max-width: 1050px) {
+  .cs-controls {
+    flex-wrap: wrap;
+  }
+  .cs-reset {
+    font-size: 11px !important;
+  }
+  .cs-filter select,
+  .cs-run,
+  .cs-league-action {
+    font-size: 12px !important;
+  }
+}
+@media (max-width: 760px) {
+  .cs-league {
+    padding: 16px;
+  }
+  .cs-league-head {
+    gap: 10px;
+  }
+  .cs-league-body {
+    display: block;
+  }
+  .cs-league-info {
+    max-width: none;
+    padding: 12px 0;
+    border-left: 0;
+    border-top: 1px solid var(--cs-line);
+  }
+  .cs-league-info dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 10px;
+  }
+  .cs-league-info dt {
+    padding: 0;
+  }
+  .cs-league-info dd {
+    text-align: right;
+  }
+  .cs-league-info > p {
+    max-width: none;
+  }
+  .cs-matrix th:first-child {
+    width: 64px;
+  }
+  .cs-matrix th,
+  .cs-matrix tbody th {
+    font-size: 9px;
+  }
+  .cs-matrix td {
+    padding: 0;
+  }
+  .cs-reset span {
+    display: none;
+  }
+  .cs-controls {
+    gap: 5px;
+  }
+  .cs-run,
+  .cs-league-action {
+    flex: auto;
+    padding: 7px 9px;
+  }
+  .cs-reset {
+    padding: 7px;
+  }
+  .cs-league-total strong {
+    font-size: 24px;
+  }
+  .cs-league-total span {
+    max-width: 96px;
+  }
+  .cs-cell {
+    min-height: 26px;
+  }
+}
+.cs-league-tools {
+  border-top: 1px solid #314752;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.cs-global-delta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--cs-line);
+  padding-top: 8px;
+}
+.cs-global-delta strong {
+  font:
+    600 22px/1 "Barlow Condensed",
+    sans-serif;
+  color: var(--cs-gold);
+  white-space: nowrap;
+}
+.cs-global-delta span {
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--cs-dim);
+}
+.cs-league-tools .cs-league-action:last-child {
+  background: transparent;
+  color: var(--cs-ink);
+  border-color: #536671;
+}

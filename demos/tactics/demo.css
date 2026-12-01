@@ -1,0 +1,102 @@
+.tk-demo {
+  --tk-ink: #183a30; --tk-paper: #f5f4ef; --tk-line: #d8ddd4; --tk-muted: #52645b;
+  --tk-forest: #174831; --tk-mex: #b7ec72; --tk-orange: #ffc68d;
+  color: var(--tk-ink); font-family: "DM Sans", sans-serif; width: 100%; line-height: 1.5;
+}
+.tk-demo * {box-sizing: border-box;}
+.tk-demo h3, .tk-demo h4, .tk-demo p {margin: 0;}
+.tk-demo .tk-match-head {display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 0 0 22px; border-bottom: 1px solid var(--tk-line);}
+.tk-demo .tk-match-head p {color: var(--tk-muted); font-size: .84rem; font-weight: 500;}
+.tk-demo .tk-match-head p span {margin: 0 .24em; color: #8e9a8d;}
+.tk-demo .tk-match-head h3 {font: 600 clamp(2rem, 4.3vw, 3.6rem)/1.08 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: -.025em; margin-top: 5px;}
+.tk-demo .tk-match-head h3 b {font-weight: 700; color: #237347; margin: 0 .09em;}
+.tk-demo .tk-match-select, .tk-demo .tk-field {display: block; font-size: .79rem; color: var(--tk-muted); font-weight: 600;}
+.tk-demo .tk-match-select {min-width: 185px;}
+.tk-demo .tk-match-select span {display: block; margin-bottom: 4px;}
+.tk-demo select {background-color: #fff; color: var(--tk-ink); border: 1px solid #aebbad; border-radius: 6px; font: 500 .87rem/1.25 "DM Sans", sans-serif; padding: 9px 10px; min-height: 39px; cursor: pointer; max-width: 100%;}
+.tk-demo .tk-match-select select, .tk-demo .tk-inspect select {width: 100%;}
+.tk-demo .tk-content {display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(225px, .85fr); column-gap: clamp(20px, 3vw, 38px); padding: 20px 0 0;}
+.tk-demo .tk-map-block, .tk-demo .tk-aside {min-width: 0;}
+.tk-demo .tk-controls {display: flex; align-items: center; gap: 8px; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap;}
+.tk-demo .tk-teams {display: inline-flex; padding: 3px; border-radius: 7px; border: 1px solid var(--tk-line); background: #ebece6;}
+.tk-demo .tk-teams button {font: 600 .82rem "DM Sans", sans-serif; padding: 7px 10px; cursor: pointer; color: var(--tk-muted); background: transparent; border: 0; border-radius: 4px; min-height: 30px; white-space: nowrap;}
+.tk-demo .tk-teams button[aria-pressed="true"] {color: #fff; background: var(--tk-ink);}
+.tk-demo .tk-teams button[aria-pressed="false"]:hover {color: #183a30; background: #dde4d8;}
+.tk-demo .tk-controls select {background: transparent; border-color: var(--tk-line); font-size: .82rem;}
+.tk-demo .tk-board {background: var(--tk-forest); border-radius: 9px; color: #fff; overflow: hidden;}
+.tk-demo .tk-directions, .tk-demo .tk-board-foot {display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .78rem; padding: 12px 4.3% 0;}
+.tk-demo .tk-directions span:first-child {color: var(--tk-orange); font-weight: 650;}
+.tk-demo .tk-directions span:last-child {color: var(--tk-mex); font-weight: 650;}
+.tk-demo .tk-pitch {display: block; width: 100%; height: auto; color: #fff;}
+.tk-demo .tk-lines {fill: none; stroke: #a7c5a9; stroke-width: 1.45; opacity: .82;}
+.tk-demo .tk-stripes {fill: #fff; opacity: .035;}
+.tk-demo .tk-pitchdots {fill: #a7c5a9;}
+.tk-demo .tk-marker {cursor: pointer; outline: none;}
+.tk-demo .tk-marker .tk-hit {fill: transparent;}
+.tk-demo .tk-marker .tk-spot {stroke-width: 1.05; stroke: #0b352c;}
+.tk-demo .tk-mex .tk-spot {fill: var(--tk-mex);}
+.tk-demo .tk-opp .tk-spot {fill: var(--tk-orange);}
+.tk-demo .tk-marker:hover .tk-spot, .tk-demo .tk-marker:focus-visible .tk-spot {stroke: white; stroke-width: 2;}
+.tk-demo .tk-ring {fill: none; stroke: #fff; stroke-width: 1.3; stroke-dasharray: 3 2;}
+.tk-demo .tk-goal-cross {stroke: #143a25; stroke-width: 1.8; stroke-linecap: round;}
+.tk-demo .tk-board-foot {padding: 0 4.3% 12px; color: #d6e6d4; font-size: .75rem;}
+.tk-demo .tk-board-foot span:first-child {display: flex; align-items: center; gap: 5px;}
+.tk-demo .tk-board-foot i {display: inline-flex; align-items: center; justify-content: center; font: 700 .74rem/1 sans-serif; width: 14px; height: 14px; border-radius: 50%; background: #d3e0ca; color: #143a25;}
+.tk-demo .tk-note {border-left: 3px solid #79a670; padding-left: 13px; margin-top: 17px;}
+.tk-demo .tk-note h4, .tk-demo .tk-compare h4 {font: 600 1.45rem/1.12 "Barlow Condensed", "Arial Narrow", sans-serif;}
+.tk-demo .tk-note p {font-size: .88rem; color: var(--tk-muted); line-height: 1.6; margin-top: 4px;}
+.tk-demo .tk-compare {padding: 11px 0 20px; border-bottom: 1px solid var(--tk-line);}
+.tk-demo .tk-compare h4 {display: inline;}
+.tk-demo .tk-compare-period {display: block; font-size: .76rem; margin: 2px 0 16px; color: var(--tk-muted);}
+.tk-demo .tk-keyline, .tk-demo .tk-keyline span {display: flex; align-items: center;}
+.tk-demo .tk-keyline {justify-content: space-between; gap: 8px; font-size: .82rem; font-weight: 650;}
+.tk-demo .tk-keyline span {gap: 5px;}
+.tk-demo .tk-dot {display: inline-block; width: 8px; height: 8px; border-radius: 50%;}
+.tk-demo .tk-mex-dot, .tk-demo .tk-bars i {background-color: #629238;}
+.tk-demo .tk-opp-dot, .tk-demo .tk-bars b {background-color: #ce8247;}
+.tk-demo .tk-metric {margin-top: 12px;}
+.tk-demo .tk-values {display: flex; align-items: center; justify-content: space-between; gap: 6px;}
+.tk-demo .tk-values strong {font: 600 1.9rem/1.1 "Barlow Condensed", "Arial Narrow", sans-serif;}
+.tk-demo .tk-values span {font: 500 .76rem/1.3 "DM Sans", sans-serif; text-align: center; color: var(--tk-muted);}
+.tk-demo .tk-bars {display: flex; height: 5px; border-radius: 3px; overflow: hidden; margin-top: 6px;}
+.tk-demo .tk-bars b {flex: 1;}
+.tk-demo .tk-inspect {margin-top: 18px; padding: 16px 18px; background: #edf0e7; border-radius: 8px;}
+.tk-demo .tk-inspect .tk-field {margin-bottom: 6px;}
+.tk-demo .tk-inspect select {font-size: .8rem; min-height: 36px; padding: 6px 5px; background: #f7f9f3; border-color: #ccd6c5;}
+.tk-demo .tk-scene {display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: .77rem; color: var(--tk-muted); margin: 16px 0 4px;}
+.tk-demo .tk-scene b {font-size: .74rem; font-weight: 650; border-left: 1px solid #aab5a5; padding-left: 7px;}
+.tk-demo .tk-scene b.tk-is-goal {color: #26703e;}
+.tk-demo .tk-player {font: 600 clamp(1.75rem, 2.6vw, 2.5rem)/1.07 "Barlow Condensed", "Arial Narrow", sans-serif; word-wrap: break-word;}
+.tk-demo .tk-inspect p {color: var(--tk-muted); font-size: .78rem; margin-top: 4px;}
+.tk-demo .tk-prob {display: flex; align-items: center; gap: 12px; margin-top: 14px; border-top: 1px solid #c7d2c1; padding-top: 12px;}
+.tk-demo .tk-prob strong {font: 600 2.35rem/1 "Barlow Condensed", "Arial Narrow", sans-serif; color: #236338;}
+.tk-demo .tk-prob small {font-size: .6em;}
+.tk-demo .tk-prob span {font-size: .73rem; line-height: 1.3; color: var(--tk-muted);}
+.tk-demo .tk-foot {margin-top: 20px; font-size: .76rem; color: var(--tk-muted); padding-top: 14px; border-top: 1px solid var(--tk-line);}
+.tk-demo .tk-foot > span {display: block; margin-bottom: 3px;}
+.tk-demo .tk-method summary {cursor: pointer; width: fit-content; color: #22593a; font-size: .83rem; font-weight: 600; padding: 4px 0;}
+.tk-demo .tk-method p {font-size: .84rem; max-width: 95ch; margin: 9px 0; color: var(--tk-muted);}
+.tk-demo .tk-method a {color: #285f3b; text-decoration: underline; text-underline-offset: 2px;}
+.tk-demo :is(button, select, summary, a):focus-visible {outline: 3px solid #b78432; outline-offset: 2px;}
+@media (max-width: 830px) {
+  .tk-demo .tk-content {grid-template-columns: minmax(0, 1.6fr) minmax(195px, .9fr); column-gap: 15px;}
+  .tk-demo .tk-controls {row-gap: 6px;}
+  .tk-demo .tk-inspect {padding: 12px;}
+}
+@media (max-width: 680px) {
+  .tk-demo .tk-match-head {display: block; padding-bottom: 14px;}
+  .tk-demo .tk-match-head h3 {font-size: clamp(2.1rem,8vw,3.3rem);}
+  .tk-demo .tk-match-select {margin-top: 12px; display: flex; align-items: center; gap: 8px;}
+  .tk-demo .tk-match-select span {margin: 0;}
+  .tk-demo .tk-match-select select {width: auto; min-width: 155px;}
+  .tk-demo .tk-content {display: block; padding-top: 14px;}
+  .tk-demo .tk-aside {display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px;}
+  .tk-demo .tk-compare {border-bottom: none;}
+  .tk-demo .tk-inspect {margin: 0;}
+}
+@media (max-width: 470px) {
+  .tk-demo .tk-aside {display: block;}
+  .tk-demo .tk-inspect {margin-top: 6px;}
+  .tk-demo .tk-teams button {font-size: .77rem; padding: 7px 8px;}
+  .tk-demo .tk-controls select {min-height: 36px; font-size: .78rem;}
+}

@@ -1,0 +1,178 @@
+.reg-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 28px;
+  align-items: start;
+  margin: 0 0 40px;
+  color: #173c31;
+}
+.reg-work {
+  background: white;
+  border: 1px solid #d2d9d1;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.reg-bar {
+  background: #e6eeea;
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 25px;
+  gap: 16px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.reg-form,
+.reg-results {
+  padding: 22px 26px;
+}
+.reg-form label,
+.reg-corpus label {
+  display: block;
+  font-weight: 650;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+.reg-inputrow {
+  display: flex;
+  gap: 8px;
+}
+.reg-inputrow input,
+.reg-corpus select {
+  font: inherit;
+  min-width: 0;
+  border: 1px solid #a3b6a9;
+  border-radius: 5px;
+  color: #153d31;
+  padding: 11px 12px;
+  width: 100%;
+  background: white;
+}
+.reg-inputrow button {
+  background: #154c3b;
+  color: white;
+  border: 0;
+  border-radius: 5px;
+  padding: 0 18px;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.reg-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 13px;
+}
+.reg-suggest {
+  border: 1px solid #d6ddd5;
+  background: #fafbf8;
+  color: #315445;
+  border-radius: 20px;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  padding: 7px 11px;
+  cursor: pointer;
+}
+.reg-suggest:hover {
+  background: #e6efe3;
+}
+.reg-results {
+  padding-top: 0;
+}
+.reg-results h3,
+.reg-corpus h2 {
+  font:
+    650 28px/1.1 "Barlow Condensed",
+    sans-serif;
+  margin: 0 0 12px;
+}
+.reg-answer {
+  padding: 18px 0;
+  border-top: 1px solid #d8ded5;
+}
+.reg-answer h4 {
+  font:
+    600 24px/1.15 "Barlow Condensed",
+    sans-serif;
+  margin: 6px 0;
+}
+.reg-answer p,
+.reg-corpus p,
+.reg-empty {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 6px 0 10px;
+}
+.reg-citation {
+  font-size: 12px;
+  font-weight: 650;
+  color: #647264;
+}
+.reg-source {
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.reg-corpus {
+  padding: 24px 20px;
+  background: #e9eadd;
+  border-radius: 10px;
+}
+.reg-corpus label {
+  font-size: 13px;
+  margin-top: 16px;
+}
+.reg-book-icon {
+  font:
+    italic 48px/1 Georgia,
+    serif;
+  color: #6b7f46;
+  margin-bottom: 14px;
+}
+.reg-corpus select {
+  font-size: 13px;
+}
+.reg-books {
+  margin: 10px 0 18px;
+}
+.reg-book {
+  padding: 12px 0;
+  border-bottom: 1px solid #c7ccb9;
+}
+.reg-book small,
+.reg-corpus > small {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #4e5c4d;
+  display: block;
+}
+.reg-book small {
+  margin-top: 3px;
+}
+@media (max-width: 780px) {
+  .reg-shell {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .reg-form,
+  .reg-results {
+    padding: 18px;
+  }
+  .reg-results {
+    padding-top: 0;
+  }
+  .reg-bar {
+    padding: 12px 18px;
+  }
+  .reg-inputrow {
+    gap: 5px;
+  }
+  .reg-inputrow input {
+    font-size: 14px;
+  }
+  .reg-inputrow button {
+    padding: 0 12px;
+  }
+}

@@ -1,0 +1,54 @@
+# Índice MX · Observatorio de futbol mexicano
+
+Open [the standalone FMF observatory](output/Observatorio-Liga-MX.html) in a browser. [The walkthrough](output/Recorrido-Indice-MX.mp4) is a recording of the working app with Spanish captions. The Spanish workbench, its sources, the fitted performance model, the FMF assessment and the two-page business case are embedded in this file. For the editable edition, open `index.html` or `liga.html`. Run `python3 tools/empaquetar_liga.py` after changing the sources.
+
+## Meeting route
+
+1. **Pulso del partido.** Start at Pumas–Cruz Azul, minute 44. Open **Ver 3 victorias locales** to see every earlier home win from this two-goal deficit. Jump to the next goal at 46′, then 62′ and 84′. Search the archive by player, referee, club, venue or date. The CSV retains the match IDs and scores behind the selected frequency.
+2. **Carrera a la liguilla.** Apply the 1–2 scenario to Atlas–Guadalajara on the last day of Clausura 2025. Guadalajara moves into tenth, replacing Pumas. Try the Tigres–Pumas example to change the same qualification place through a different match.
+3. **Rendimiento.** Inspect Cruz Azul's 42 points against 29.7 expected in Apertura 2024. Click another club, brush a run of jornadas, then inspect the fixture forecast that produced its expected points. Open the out-of-time validation to inspect forecast calibration on a later tournament.
+4. **Patrocinios.** Start with Apertura 2026. The preseason selection uses 306 prior matches. Compare its six fixtures with the early-calendar and host-only policies, then adjust the operator’s contractual share from 60% to 40%. The same illustrative MXN 4 million quote moves from a positive contribution of MXN 760,000 to a loss of MXN 40,000. The match records are observed. Contract terms, costs and availability of sponsorship inventory must be supplied by the operator.
+5. **Valor para la FMF.** Select a capability to see its proposed owner, the decision it changes, a baseline, a 90-day pilot and a measurable adoption criterion. Export the five-row matrix or download [the two-page FMF business case](output/pdf/Capacidades-y-retorno-FMF.pdf). Rebuild the memo with `python3 tools/crear_caso_de_negocio.py` in a Python environment with ReportLab and Node on PATH.
+6. **Territorio and Diagnóstico FMF.** Click Monterrey, choose goals, then inspect the 76–80 minute group. Open a linked match to see its event log. Switch to **Asistencia 2025–26** and change the crowd threshold to see the qualifying matches and their referee reports. The FMF diagnostic compares documented workflows across federations and includes assessment questions, data coverage and a 90-day pilot. Save meeting findings to **Cuaderno** and download them.
+
+## Source coverage
+
+OpenFootball supplies 4,987 results, including 4,545 regular-season results and 442 postseason results, across 30 short tournaments. The two Kaggle datasets supply 2,876 fixture listings, including 63 without a final score, and 32,517 events. The 2,813 scored Kaggle fixtures overlap OpenFootball. The game-state explorer uses 2,095 regular-season games after reconciliation and administrative exclusions. The event log runs through May 2023 and the archival results through May 2025. An additional 459 scored regular-season fixtures cover Apertura 2025, Clausura 2026 and Apertura 2026 through 22 November 2026. This brings the workbench to 5,446 distinct scored matches. The newer matches come from three pinned Spanish Wikipedia revisions under CC BY-SA 4.0 and each includes a link to the Liga MX referee report. Of those 459, 458 list attendance. The performance view documents its forward-test sample separately.
+
+The prep scripts and embedded data are in `liga/`. To rebuild the Kaggle file from the published ZIP archives, run `python3 liga/pulse/prepare.py <fixtures.zip> <events.zip>`. This checks both archive revisions against their SHA-256 hashes. [Kaggle fixtures](https://www.kaggle.com/datasets/gerardojaimeescareo/ligamx-matches-2016-2022) · [Kaggle events](https://www.kaggle.com/datasets/gerardojaimeescareo/ligamx-events) · [OpenFootball](https://github.com/openfootball/world/tree/779121b5fadcdafa20430444c88dac6ce20afe81/north-america/mexico)
+
+# Entre líneas · Estudio anterior
+
+Open **output/Entre-lineas-FMF.html** in Chrome, Safari or Edge. The studio, its data and models, and the research PDF are contained in one offline file. The five-page brief is also available at **output/pdf/Diagnostico-IA-FMF.pdf**. Original source links require internet access.
+
+## An eight-minute meeting route
+
+**1 · Reconstruct the play.** Press **Reproducir la jugada**. The seven annotated actions from Héctor Herrera’s duel to Hirving Lozano’s goal in Moscow span 13.2 seconds. Select Hernández at **34:27**, choose **Probar otro destino**, and click a receiving zone or move it with the arrow keys. One grid column forward raises the gain in modeled expected threat from 1.35 to 3.15 percentage points, conditional on pass completion. Ask which video angles or tracking data a coach would need to judge whether the alternate pass was available. Save the finding.
+
+**2 · Challenge the camp decision.** Open **Atlas de sedes**. Play a round trip, then select **Fase de grupos** for Russia 2018. Moscow minimizes group-stage travel among the candidate host cities. Switch to the complete historical campaign and choose Samara on the map. The modeled total drops from 6,463 to 5,259 km, a saving of 1,204 km. The knockout path only became certain after the group stage. Ask what scenarios the logistics team would plan for and what hotel capacity or recovery constraints it would add. Save the scenario.
+
+**3 · Optimize for the federation.** Open **Mesa de competición** with Chivas selected. The club’s published Apertura 2026 draw anchors the six fixtures. **Completar liga** produces a compatible 54-match proposal. Return to the club controls, choose **Recorrido conjunto** and press **Optimizar cruces**. The club and its three visitors save 2,156 modeled km, yet the minimum league-wide completion rises by 293 km. Choose **Minimizar toda la liga** to find the 62,790 km proposal across all 18 clubs. Click a matrix cell to see its fixture and download the 54-row CSV. The model generates intergroup opponent assignments. Match dates, stadium availability, broadcast commitments and negotiated scheduling preferences are additional inputs for a production pilot. Save the finding.
+
+**4 · Leave with a decision.** Open **Cuaderno**, add the staff’s decision or open question next to each saved scenario, then export the session. The exported HTML retains the view, interpretation and source, and can be printed to PDF. Open **Diagnóstico** for the common evidence scale, four federation benchmarks and the proposed 90-day pilot against the current CITEC briefing workflow.
+
+## Analytical scope
+
+| Studio | What is observed | What is calculated |
+| --- | --- | --- |
+| Replay | Wyscout actors, times and locations for four 2018 World Cup attacks | Ball interpolation between events and a learned expected-threat surface trained on 1,630,193 actions in five leagues. Alternative destinations assume completion. |
+| Atlas | Thirteen Mexico fixtures across the 2014, 2018 and 2026 World Cups and nine host cities | Geodesic round trips between a candidate base and each fixture city. Flight paths, team hotels and actual itineraries are outside the model. |
+| Competing draws | Public Apertura 2026 reference opponents for Chivas, América and Atlas, the league’s intergroup rules, and club city coordinates | Exhaustive local assignments and reciprocal, constrained league completions. Distances represent city-center round trips. The full league draws are proposals. |
+
+Each studio includes its methods, assumptions and original links. [Wyscout event data and license](https://doi.org/10.6084/m9.figshare.c.4415000.v5) · [FIFA schedules](https://www.fifa.com/en/articles/match-schedule-fixtures-results-teams-stadiums) · [FMF intergroup rules, article 23](https://fmf.mx/docs/reglamentos/532.pdf#page=13)
+
+## Working files
+
+- `entre-lineas.html` opens the editable edition of Entre líneas. `studio/replay`, `studio/atlas` and `studio/competition` hold their respective data preparation scripts and browser implementations.
+- `research.js` and `INVESTIGACION.md` contain the sourced assessment. `tools/crear_informe.py` builds the brief. After editing any source or the PDF, run `python3 tools/empaquetar.py` to update the standalone studio.
+- `output/Recorrido-FMF.mp4` is a recorded walkthrough of the actual application, with Spanish captions.
+
+## Archival photographs
+
+Dmitri Sadovnikov / soccer.ru photographed Mexico–Germany on 17 June 2018. The opening uses original match photographs of Lozano and the Mexican celebration. Cropping and color treatment were applied for display. The photographs and the visual adaptations retain the CC BY-SA 3.0 license. [Lozano](https://commons.wikimedia.org/wiki/File:Ger-Mex_(10).jpg) · [Celebration](https://commons.wikimedia.org/wiki/File:Ger-Mex_(13).jpg) · [License](https://creativecommons.org/licenses/by-sa/3.0/)
+
+The walkthrough includes the same photographs. Cartographic and statistical credits are available under each studio’s method and source controls.

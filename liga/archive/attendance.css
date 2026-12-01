@@ -1,0 +1,208 @@
+.territory-tabs {
+  display: flex;
+  gap: 0;
+  margin: 0 0 8px;
+}
+.territory-tabs button {
+  background: none;
+  border: 1px solid #96aa9b;
+  padding: 6px 11px;
+  font-size: 12px;
+  color: var(--ink);
+}
+.territory-tabs button + button {
+  border-left: 0;
+}
+.territory-tabs button[aria-pressed="true"] {
+  background: #1e4640;
+  color: #fff;
+}
+.att-controls {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 13px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.att-controls label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.att-controls select {
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid #adbdaf;
+  padding: 6px;
+  font: inherit;
+}
+.att-controls > span {
+  margin-left: auto;
+}
+.att-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.8fr) minmax(248px, 1fr);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+.att-board {
+  background: var(--white);
+  padding: 17px 16px 3px;
+  min-width: 0;
+}
+.att-board h2,
+.att-rows h2 {
+  font: 600 clamp(27px, 2.3vw, 40px) / 1.05 var(--display);
+  margin: 2px 0;
+}
+.att-board p {
+  margin: 5px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.att-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.att-legend span {
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.att-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.att-grid aside {
+  background: #183332;
+  color: #faf9ee;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.att-grid aside h3,
+.att-grid aside h4 {
+  font: 600 27px/1.05 var(--display);
+  margin: 5px 0 8px;
+}
+.att-grid aside .eyebrow {
+  color: #c7d8cb;
+}
+.att-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 11px;
+  margin: 7px 0 12px;
+}
+.att-metric > b {
+  font: 700 57px/1 var(--display);
+  color: #f2c269;
+}
+.att-metric > span,
+.att-grid aside p,
+.att-grid aside label,
+.att-grid aside [data-att-venue] {
+  font-size: 12px;
+  color: #d2decf;
+}
+.att-grid aside label strong {
+  color: #ffdf91;
+  float: right;
+}
+.att-grid aside input {
+  width: 100%;
+  accent-color: #e4bb63;
+}
+.att-grid aside p {
+  margin: 5px 0;
+}
+.att-grid aside hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid #688278;
+  margin: 18px 0;
+}
+.att-grid aside [data-att-people] {
+  font: 600 25px var(--display);
+  margin-top: 10px;
+}
+.att-grid aside a {
+  color: #f3d897;
+  font-size: 12px;
+  text-underline-offset: 3px;
+}
+.att-rows {
+  margin-top: 17px;
+}
+.att-table-wrap {
+  overflow-x: auto;
+}
+.att-rows table {
+  width: 100%;
+  min-width: 470px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12px;
+}
+.att-rows td,
+.att-rows th {
+  padding: 7px;
+  border-bottom: 1px solid var(--rule);
+}
+.att-rows th {
+  color: var(--muted);
+  font-size: 10px;
+}
+.att-rows button {
+  border: 0;
+  background: none;
+  color: var(--teal);
+  font-weight: 600;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.att-rows [data-att-pages] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: 11px;
+}
+.att-rows [data-att-pages] button {
+  border: 1px solid var(--rule);
+  text-decoration: none;
+  font-size: 18px;
+  padding: 0 7px;
+}
+.att-rows button:disabled {
+  opacity: 0.35;
+}
+@media (max-width: 720px) {
+  .att-grid {
+    grid-template-columns: 1fr;
+  }
+  .att-controls {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .att-controls > span {
+    margin-left: 0;
+  }
+  .att-board {
+    padding: 12px 7px 0;
+  }
+  .att-grid aside {
+    padding: 16px;
+  }
+  .att-grid aside h3,
+  .att-grid aside h4 {
+    font-size: 25px;
+  }
+}

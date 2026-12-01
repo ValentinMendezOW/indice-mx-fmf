@@ -1,0 +1,162 @@
+(() => {
+  "use strict";
+  const room = document.querySelector("#room"),
+    head = document.querySelector("#view-head");
+  const descriptions = {
+    race: [
+      "Clasificación · Liga MX varonil",
+      "Carrera a la liguilla",
+      "Sigue cada jornada y cambia un marcador. La tabla muestra quién cruza el corte de clasificación.",
+    ],
+    performance: [
+      "Evaluación · Liga MX varonil",
+      "Rendimiento ajustado",
+      "Compara los puntos de cada club con los que cabía esperar por rival y sede antes de cada partido.",
+    ],
+    commercial: [
+      "Comercial · Liga MX varonil",
+      "Mesa de patrocinios",
+      "Elige activaciones con datos anteriores al torneo. Comprueba qué asistencia tuvieron y qué precio cubriría los costos del operador.",
+    ],
+    archive: [
+      "Geografía · Liga MX varonil",
+      "Territorio de la liga",
+      "Explora los eventos por sede y contrasta la asistencia publicada de 459 partidos recientes.",
+    ],
+  };
+  const routes = ["pulse", "race", "performance", "commercial", "archive", "value", "evidence"];
+  const esc = (v) =>
+    String(v ?? "").replace(
+      /[&<>"']/g,
+      (k) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[k],
+    );
+  const notebook = document.querySelector("#notebook");
+  document.querySelector(".skip").onclick = (e) => {
+    e.preventDefault();
+    document.querySelector("#workspace").focus();
+  };
+  let notes = [];
+  try {
+    notes = JSON.parse(localStorage.getItem("indice-mx-notes-v3") || "[]");
+    if (!Array.isArray(notes)) notes = [];
+  } catch {}
+  function save() {
+    try {
+      localStorage.setItem("indice-mx-notes-v3", JSON.stringify(notes));
+    } catch {}
+    document.querySelector("#note-count").textContent = notes.length;
+  }
+  function showNotes() {
+    document.querySelector("#note-items").innerHTML = notes.length
+      ? notes
+          .map(
+            (n, i) =>
+              '<article class="note-item"><button class="note-remove" data-remove="' +
+              i +
+              '">Quitar</button><h3>' +
+              esc(n.title) +
+              "</h3><p>" +
+              esc(n.observation) +
+              "</p><small>" +
+              esc(n.method) +
+              "</small></article>",
+          )
+          .join("")
+      : "<p>Guarda un hallazgo desde una mesa de análisis para preparar la reunión.</p>";
+    document.querySelector("#notes-download").disabled = !notes.length;
+  }
+  save();
+  const download = (name, content, type) => {
+    const u = URL.createObjectURL(new Blob([content], { type })),
+      a = document.createElement("a");
+    a.href = u;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(u), 1500);
+  };
+  document.querySelector("#notes-toggle").onclick = () => {
+    showNotes();
+    notebook.showModal();
+  };
+  notebook.onclick = (e) => {
+    if (e.target.closest("[data-close]")) notebook.close();
+    const del = e.target.closest("[data-remove]");
+    if (del) {
+      notes.splice(+del.dataset.remove, 1);
+      save();
+      showNotes();
+    }
+  };
+  document.querySelector("#notes-download").onclick = () =>
+    download(
+      "Indice-MX-cuaderno.txt",
+      "ÍNDICE MX · Cuaderno de trabajo\n\n" +
+        notes
+          .map((n) =>
+            [n.title, n.observation, n.method, n.url]
+              .filter(Boolean)
+              .join("\n"),
+          )
+          .join("\n\n"),
+      "text/plain;charset=utf-8",
+    );
+  document.querySelector("#capture").onclick = () => {
+    const n = room.ligaEvidence?.();
+    if (n) {
+      notes.push(n);
+      save();
+      document.querySelector("#capture-status").textContent =
+        "Guardado en esta sesión.";
+    }
+  };
+  let cleanup = null,
+    current = null;
+  function navigate() {
+    const [name, arg] = (location.hash.slice(1) || "pulse").split("/");
+    const key = routes.includes(name) ? name : "pulse";
+    if (current === key + "/" + (arg || "")) return;
+    if (cleanup) cleanup();
+    room.innerHTML = "";
+    delete room.ligaEvidence;
+    current = key + "/" + (arg || "");
+    document.querySelectorAll("[data-route]").forEach((a) => {
+      if (a.dataset.route === key) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    const desc = descriptions[key];
+    head.innerHTML = desc
+      ? '<div class="page-head"><div><div class="eyebrow">' +
+        desc[0] +
+        "</div><h1>" +
+        desc[1] +
+        "</h1></div><p>" +
+        desc[2] +
+        "</p></div>"
+      : "";
+    const module = window.LigaModules?.[key];
+    cleanup = module?.(room, arg) || null;
+    document.querySelector(".capture-row").hidden = !room.ligaEvidence;
+    document.querySelector("#capture-status").textContent = "";
+    const capability = {pulse:"pulse", race:"race", performance:"performance", archive:"territory", commercial:"sponsorship"}[key];
+    const capabilityLink = document.querySelector("#capability-link");
+    capabilityLink.hidden = !capability;
+    if (capability) capabilityLink.href = "#value/" + capability;
+    window.scrollTo(0, 0);
+  }
+  window.LigaNav = {
+    pulse: (id) => {
+      location.hash = "pulse/" + Number(id);
+    },
+    download,
+    esc,
+  };
+  window.addEventListener("hashchange", navigate);
+  navigate();
+})();
