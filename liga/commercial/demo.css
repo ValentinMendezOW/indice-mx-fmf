@@ -691,3 +691,10 @@
 .co-ledger label > span:last-child:focus-within .co-formatted {
   display: none;
 }
+.co-scope {
+  max-width: 85ch;
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: .87rem;
+  line-height: 1.5;
+}

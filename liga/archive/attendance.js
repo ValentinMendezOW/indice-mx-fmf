@@ -1,8 +1,8 @@
 (() => {
-  "use strict";
   const originalMap = window.LigaModules.archive;
+  window.LigaModules.archive = window.IndiceDemoRenderer(function (tr) {
   const dataset = window.LIGA_HOLDOUT;
-  const number = (n) => n.toLocaleString("es-MX");
+  const number = (n) => n.toLocaleString(tr("es-MX", "en-US"));
   const name = (id) => window.LIGA_DATA.clubs[id]?.name || id;
   const esc = (s) => window.LigaNav.esc(s);
   const pal = ["#14766f", "#c08316", "#ac584b"];
@@ -11,27 +11,27 @@
       k = Math.floor(v.length / 2);
     return v.length ? (v.length % 2 ? v[k] : (v[k - 1] + v[k]) / 2) : 0;
   };
-  function attendance(host) {
+  function attendance(host, previous) {
     let tour = "",
       home = "",
       threshold = 25000,
       selected = "",
       page = 0;
     host.innerHTML =
-      '<div class="att-controls"><label>Torneo <select data-att-tour><option value="">Tres torneos</option>' +
+      `<div class="att-controls"><label>${tr("Torneo", "Tournament")} <select data-att-tour><option value="">${tr("Tres torneos", "Three tournaments")}</option>` +
       dataset.sources
         .map(
           (s) => '<option value="' + s.id + '">' + esc(s.label) + "</option>",
         )
         .join("") +
-      '</select></label><label>Club local <select data-att-home><option value="">Toda la liga</option>' +
+      `</select></label><label>${tr("Club local", "Home club")} <select data-att-home><option value="">${tr("Toda la liga", "Entire league")}</option>` +
       [...new Set(dataset.matches.map((g) => g.home))]
-        .sort((a, b) => name(a).localeCompare(name(b), "es"))
+        .sort((a, b) => name(a).localeCompare(name(b), tr("es", "en")))
         .map(
           (id) => '<option value="' + id + '">' + esc(name(id)) + "</option>",
         )
         .join("") +
-      '</select></label><span data-att-coverage></span></div><div class="att-grid"><section class="att-board"><div class="eyebrow">Asistencia registrada · Fase regular</div><h2>Las gradas, partido a partido</h2><p>Cada punto es un partido en casa. La marca oscura señala la mediana del club.</p><div class="att-legend">' +
+      `</select></label><span data-att-coverage></span></div><div class="att-grid"><section class="att-board"><div class="eyebrow">${tr("Asistencia registrada · Fase regular", "Recorded attendance · Regular season")}</div><h2>${tr("Las gradas, partido a partido", "Crowds, match by match")}</h2><p>${tr("Cada punto es un partido en casa. La marca oscura señala la mediana del club.", "Each point is a home match. The dark mark shows the club median.")}</p><div class="att-legend">` +
       dataset.sources
         .map(
           (s, i) =>
@@ -42,7 +42,7 @@
             "</span>",
         )
         .join("") +
-      '</div><div data-att-chart></div></section><aside><div class="eyebrow">Umbral de asistencia</div><h3>¿Cuántos partidos lo alcanzaron?</h3><div class="att-metric"><b data-att-above></b><span data-att-of></span></div><label for="att-threshold">Personas por partido <strong data-att-threshold></strong></label><input type="range" id="att-threshold" min="0" max="80000" step="1000"><p data-att-percent></p><hr><span class="eyebrow">Partido seleccionado</span><h4 data-att-match></h4><div data-att-venue></div><b data-att-people></b><a data-att-report target="_blank" rel="noopener">Abrir informe arbitral ↗</a></aside></div><section class="att-rows"><header><div class="eyebrow">Detalle del umbral</div><h2>Partidos con mayor asistencia</h2></header><div data-att-table></div><div data-att-pages></div></section><details class="mx-detail"><summary>Fuente, cobertura y límites</summary><p>Los 459 partidos pertenecen a las fases regulares de Apertura 2025, Clausura 2026 y Apertura 2026. Hay 458 cifras de asistencia publicadas. Un partido a puerta cerrada cuenta como cero. La observación sin cifra queda fuera del cálculo. Las entradas se suman por partido y una persona puede aparecer varias veces. La sede corresponde al estadio reportado en la ficha de cada encuentro.</p><p>' +
+      `</div><div data-att-chart></div></section><aside><div class="eyebrow">${tr("Umbral de asistencia", "Attendance threshold")}</div><h3>${tr("¿Cuántos partidos lo alcanzaron?", "How many matches reached it?")}</h3><div class="att-metric"><b data-att-above></b><span data-att-of></span></div><label for="att-threshold">${tr("Personas por partido", "People per match")} <strong data-att-threshold></strong></label><input type="range" id="att-threshold" min="0" max="80000" step="1000"><p data-att-percent></p><hr><span class="eyebrow">${tr("Partido seleccionado", "Selected match")}</span><h4 data-att-match></h4><div data-att-venue></div><b data-att-people></b><a data-att-report target="_blank" rel="noopener">${tr("Abrir informe arbitral ↗", "Open referee report ↗")}</a></aside></div><section class="att-rows"><header><div class="eyebrow">${tr("Detalle del umbral", "Threshold breakdown")}</div><h2>${tr("Partidos con mayor asistencia", "Highest-attendance matches")}</h2></header><div data-att-table></div><div data-att-pages></div></section><details class="mx-detail"><summary>${tr("Fuente, cobertura y límites", "Source, coverage and limitations")}</summary><p>${tr("Los 459 partidos pertenecen a las fases regulares de Apertura 2025, Clausura 2026 y Apertura 2026. Hay 458 cifras de asistencia publicadas. Un partido a puerta cerrada cuenta como cero. La observación sin cifra queda fuera del cálculo. Las entradas se suman por partido y una persona puede aparecer varias veces. La sede corresponde al estadio reportado en la ficha de cada encuentro.", "These 459 regular-season fixtures span Apertura 2025, Clausura 2026 and Apertura 2026. Attendance is published for 458. A match played behind closed doors counts as zero. A missing figure is excluded. Attendance is summed by match and can include repeat visitors. Venues are the stadiums reported in each fixture record.")}</p><p>` +
       dataset.sources
         .map(
           (s) =>
@@ -53,11 +53,11 @@
             "</a>",
         )
         .join(" · ") +
-      ' · Colaboradores de Wikipedia en español · <a target="_blank" rel="noopener" href="' +
+      ` ${tr("· Colaboradores de Wikipedia en español ·", "· Contributors to Spanish Wikipedia ·")} <a target="_blank" rel="noopener" href="` +
       esc(dataset.license.url) +
       '">' +
       esc(dataset.license.name) +
-      "</a>. Adaptación de los registros publicados de jornada, fecha, estadio, asistencia y marcador.</p></details>";
+      tr("</a>. Adaptación de los registros publicados de jornada, fecha, estadio, asistencia y marcador.</p></details>", "</a>. Adapted from published matchday, date, stadium, attendance and result records.</p></details>");
     const q = (k) => host.querySelector("[data-att-" + k + "]");
     const chart = echarts.init(q("chart"));
     let scope = [],
@@ -67,7 +67,7 @@
     function updateSelection() {
       const g = valid.find((m) => m.id === selected);
       if (!g) {
-        q("match").textContent = "Sin partido";
+        q("match").textContent = tr("Sin partido", "No match");
         q("venue").textContent = "";
         q("people").textContent = "";
         q("report").hidden = true;
@@ -76,14 +76,14 @@
       q("match").textContent =
         name(g.home) + " " + g.gh + "–" + g.ga + " " + name(g.away);
       q("venue").textContent = g.date + " · " + g.venue;
-      q("people").textContent = number(g.attendance) + " asistentes";
+      q("people").textContent = number(g.attendance) + tr(" asistentes", " attendees");
       q("report").hidden = !g.report;
       q("report").href = g.report || "#";
     }
     function table() {
       const start = page * 5;
       q("table").innerHTML = met.length
-        ? '<div class="att-table-wrap"><table><thead><tr><th>Fecha</th><th>Local</th><th>Visita</th><th>Estadio</th><th>Asistencia</th></tr></thead><tbody>' +
+        ? `<div class="att-table-wrap"><table><thead><tr><th>${tr("Fecha", "Date")}</th><th>${tr("Local", "Home")}</th><th>${tr("Visita", "Away")}</th><th>${tr("Estadio", "Stadium")}</th><th>${tr("Asistencia", "Attendance")}</th></tr></thead><tbody>` +
           met
             .slice(start, start + 5)
             .map(
@@ -104,15 +104,15 @@
             )
             .join("") +
           "</tbody></table></div>"
-        : "<p>Ningún partido del corte alcanzó ese umbral.</p>";
+        : `<p>${tr("Ningún partido del corte alcanzó ese umbral.", "No match in this selection reached the threshold.")}</p>`;
       q("pages").innerHTML =
         "<span>" +
         number(met.length) +
-        ' partidos</span><button type="button" data-att-page="-1" ' +
+        ` ${tr("partidos", "matches")}</span><button type="button" data-att-page="-1" ` +
         (page === 0 ? "disabled" : "") +
-        ' aria-label="Página anterior">‹</button><button type="button" data-att-page="1" ' +
+        ` aria-label="${tr("Página anterior", "Previous page")}">‹</button><button type="button" data-att-page="1" ` +
         (start + 5 >= met.length ? "disabled" : "") +
-        ' aria-label="Página siguiente">›</button>';
+        ` aria-label="${tr("Página siguiente", "Next page")}">›</button>`;
     }
     function updateThreshold() {
       met = valid
@@ -123,16 +123,16 @@
       page = 0;
       q("threshold").textContent = number(threshold);
       q("above").textContent = number(met.length);
-      q("of").textContent = "de " + number(valid.length) + " partidos";
+      q("of").textContent = tr("de ", "of ") + number(valid.length) + tr(" partidos", " matches");
       q("percent").textContent =
         (valid.length ? ((100 * met.length) / valid.length).toFixed(1) : "0") +
-        "% alcanzó el umbral. Mediana del corte: " +
+        tr("% alcanzó el umbral. Mediana del corte: ", "% reached the threshold. Median in this selection: ") +
         number(Math.round(median(valid.map((g) => g.attendance)))) +
-        " asistentes.";
+        tr(" asistentes.", " attendees.");
       chart.setOption({
         series: [
           {
-            id: "medianas",
+            id: tr("medianas", "medians"),
             markLine: {
               data: [{ xAxis: threshold }],
               symbol: "none",
@@ -166,9 +166,9 @@
       );
       q("coverage").textContent =
         number(valid.length) +
-        " asistencias publicadas de " +
+        tr(" asistencias publicadas de ", " attendance figures published across ") +
         number(scope.length) +
-        " fichas";
+        tr(" fichas", " records");
       if (!valid.some((g) => g.id === selected))
         selected =
           valid.slice().sort((a, b) => b.attendance - a.attendance)[0]?.id ||
@@ -195,8 +195,8 @@
           })),
       }));
       series.push({
-        id: "medianas",
-        name: "Mediana",
+        id: tr("medianas", "medians"),
+        name: tr("Mediana", "Median"),
         type: "scatter",
         symbol: "rect",
         symbolSize: [3, 13],
@@ -220,7 +220,7 @@
                     esc(g.date + " · " + g.venue) +
                     "<br>" +
                     number(g.attendance) +
-                    " asistentes"
+                    tr(" asistentes", " attendees")
                 : "";
             },
           },
@@ -239,7 +239,7 @@
             axisLabel: {
               fontSize: 10,
               color: "#4a6057",
-              formatter: (v) => (v === 0 ? "0" : v / 1000 + " mil"),
+              formatter: (v) => (v === 0 ? "0" : v / 1000 + tr(" mil", " k")),
             },
             splitLine: { lineStyle: { color: "#d6dfd4", type: "dashed" } },
           },
@@ -306,6 +306,12 @@
     host.addEventListener("change", change);
     host.addEventListener("input", scrub);
     host.addEventListener("click", click);
+    if (previous) {
+      ({tour,home,threshold,selected,page} = previous);
+      q("tour").value = tour;
+      q("home").value = home;
+    }
+    host.demoScenario = () => ({tour,home,threshold,selected,page});
     host.querySelector("#att-threshold").value = threshold;
     graph();
     let width = host.clientWidth;
@@ -320,27 +326,27 @@
       const example = valid.find((match) => match.id === selected);
       return {
         title:
-          "Asistencia · " +
+          tr("Asistencia · ", "Attendance · ") +
           (home ? name(home) : "Liga MX") +
           " · " +
           (dataset.sources.find((s) => s.id === tour)?.label || "2025–26"),
         observation:
           number(met.length) +
-          " de " +
+          tr(" de ", " of ") +
           number(valid.length) +
-          " partidos con asistencia publicada alcanzaron " +
+          tr(" partidos con asistencia publicada alcanzaron ", " matches with published attendance reached ") +
           number(threshold) +
-          " asistentes. " +
+          tr(" asistentes. ", " attendees. ") +
           (example
             ? name(example.home) +
               " vs. " +
               name(example.away) +
-              " registró " +
+              tr(" registró ", " recorded ") +
               number(example.attendance) +
               "."
             : ""),
         method:
-          "Fase regular. Asistencia por partido. Se incluyen ceros publicados y se excluyen cifras ausentes.",
+          tr("Fase regular. Asistencia por partido. Se incluyen ceros publicados y se excluyen cifras ausentes.", "Regular season. Attendance by match. Reported zeros are included and missing figures excluded."),
         url: example?.report || dataset.sources[0].url,
       };
     };
@@ -353,12 +359,14 @@
       host.removeEventListener("input", scrub);
     };
   }
-  window.LigaModules.archive = (root) => {
+  return (root, _arg, previous) => {
     root.innerHTML =
-      '<div class="territory-tabs" role="group" aria-label="Exploraciones territoriales"><button type="button" data-territory="map">Mapa de sedes y eventos</button><button type="button" data-territory="crowd">Asistencia 2025–26</button></div><div class="territory-room"></div>';
+      `<div class="territory-tabs" role="group" aria-label="${tr("Exploraciones territoriales", "Venue analysis")}"><button type="button" data-territory="map">${tr("Mapa de sedes y eventos", "Venue and event map")}</button><button type="button" data-territory="crowd">${tr("Asistencia 2025–26", "Attendance 2025–26")}</button></div><div class="territory-room"></div>`;
     let dispose = null;
     const host = root.querySelector(".territory-room");
-    function show(key) {
+    let active = "map";
+    function show(key, saved) {
+      active = key;
       if (dispose) dispose();
       host.innerHTML = "";
       root
@@ -366,14 +374,15 @@
         .forEach((b) =>
           b.setAttribute("aria-pressed", String(b.dataset.territory === key)),
         );
-      dispose = key === "map" ? originalMap(host) : attendance(host);
+      dispose = key === "map" ? originalMap(host,null,{previous:saved}) : attendance(host,saved);
     }
     function click(e) {
       const b = e.target.closest("[data-territory]");
       if (b) show(b.dataset.territory);
     }
     root.addEventListener("click", click);
-    show("map");
+    show(previous?.tab || "map",previous?.view);
+    root.demoScenario = () => ({tab:active,view:host.demoScenario?.()});
     root.ligaEvidence = () => host.ligaEvidence?.();
     return () => {
       delete root.ligaEvidence;
@@ -381,4 +390,5 @@
       root.removeEventListener("click", click);
     };
   };
+  });
 })();

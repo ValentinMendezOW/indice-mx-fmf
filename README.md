@@ -1,8 +1,16 @@
 # Índice MX · Observatorio de futbol mexicano
 
-Open [the standalone FMF observatory](output/Observatorio-Liga-MX.html) in a browser. [The walkthrough](output/Recorrido-Indice-MX.mp4) is a recording of the working app with Spanish captions. The Spanish workbench, its sources, the fitted performance model, the FMF assessment and both downloadable PDFs are embedded in this file. For the editable edition, open `index.html` or `liga.html`. The research build steps below update both offline editions.
+Open [the standalone FMF observatory](output/Observatorio-Liga-MX.html) in a browser. [The walkthrough](output/Recorrido-Indice-MX.mp4) shows the earlier Liga MX edition with Spanish captions. Spanish is the default. The ES / EN switch remembers the viewer’s explicit choice on this browser. The bilingual workbench, sources, national-team replays, fitted performance model, and assessment and business-case PDFs in both languages are embedded in the standalone file. For the editable edition, open `index.html` or `liga.html`. The research build steps below update both offline editions.
 
 ## Meeting route
+
+1. **Visorías.** The default landing follows FMF's El Camino programme. Explore the 32-state coverage map, select a state or play the calendar. The snapshot of 1 December 2026 shows 21 completed visits across 20 states, with a second visit in the State of Mexico. Future dates retain the scheduled label. Individual evaluations and camp invitations require FMF records. [FMF public calendar](https://elcamino.fmf.mx/)
+2. **Selección nacional.** Replay one of four event sequences involving Mexico at the 2018 World Cup. Select an event, read its tactical context and save a coaching observation. The source records annotated actions and their locations.
+3. **Derechos comerciales.** Choose a national-team asset and territory, enter a collected fee, FMF's contractual share and fulfilment cost, and confirm the scenario's rights. The result shows modelled margin to FMF.
+4. **Diagnóstico de IA.** Compare documented workflows, select the decision owner, then use the workshop to record evidence, assign ownership and choose a pilot. The framework distinguishes the federation, shared operations, league and club.
+5. **Análisis de Liga MX.** Open the supporting analytics menu for worked examples of league operations, match analysis and sponsorship. Their data show how a capability works. The federation's own rights, costs and decision process establish any FMF benefit.
+
+## League analytics demonstrations
 
 1. **Pulso del partido.** Start at Pumas–Cruz Azul, minute 44. Open **Ver 3 victorias locales** to see every earlier home win from this two-goal deficit. Jump to the next goal at 46′, then 62′ and 84′. Search the archive by player, referee, club, venue or date. The CSV retains the match IDs and scores behind the selected frequency.
 2. **Carrera a la liguilla.** Apply the 1–2 scenario to Atlas–Guadalajara on the last day of Clausura 2025. Guadalajara moves into tenth, replacing Pumas. Try the Tigres–Pumas example to change the same qualification place through a different match.
@@ -49,10 +57,11 @@ Each studio includes its methods, assumptions and original links. [Wyscout event
 
 ## Rebuild the research deliverables
 
-From the repository root, use Python 3 with ReportLab installed. Regenerate the diagnostic PDF first, then embed it in both standalone editions.
+From the repository root, use Python 3 with ReportLab installed. Regenerate the Spanish and English assessment and business-case PDFs, then embed the relevant files in each standalone edition.
 
 ```sh
 python3 tools/crear_informe.py
+python3 tools/crear_caso_de_negocio.py
 python3 tools/empaquetar_liga.py
 python3 tools/empaquetar.py
 ```
@@ -61,6 +70,6 @@ The research cutoff is 1 December 2026. Each case has a stable ID, named actor, 
 
 ## Archival photographs
 
-Dmitri Sadovnikov / soccer.ru photographed Mexico–Germany on 17 June 2018. The opening uses original match photographs of Lozano and the Mexican celebration. Cropping and color treatment were applied for display. The photographs and the visual adaptations retain the CC BY-SA 3.0 license. [Lozano](https://commons.wikimedia.org/wiki/File:Ger-Mex_(10).jpg) · [Celebration](https://commons.wikimedia.org/wiki/File:Ger-Mex_(13).jpg) · [License](https://creativecommons.org/licenses/by-sa/3.0/)
+Dmitri Sadovnikov / soccer.ru photographed Mexico–Germany on 17 June 2018. The earlier Entre líneas opening uses original match photographs of Lozano and the Mexican celebration. Cropping and color treatment were applied for display. The photographs and the visual adaptations retain the CC BY-SA 3.0 license. [Lozano](https://commons.wikimedia.org/wiki/File:Ger-Mex_(10).jpg) · [Celebration](https://commons.wikimedia.org/wiki/File:Ger-Mex_(13).jpg) · [License](https://creativecommons.org/licenses/by-sa/3.0/)
 
 The walkthrough includes the same photographs. Cartographic and statistical credits are available under each studio’s method and source controls.

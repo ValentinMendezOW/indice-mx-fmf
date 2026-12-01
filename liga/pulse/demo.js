@@ -1,14 +1,15 @@
-(() => {
+window.LigaModules ||= {};
+window.LigaModules.pulse = window.IndiceDemoRenderer(function (tr) {
   "use strict";
   const db = window.PULSE_DATA,
     available = db.rows.filter((r) => r.status === "ok");
   const source =
     "https://www.kaggle.com/datasets/gerardojaimeescareo/ligamx-events";
-  const nf = new Intl.NumberFormat("es-MX"),
+  const nf = new Intl.NumberFormat(tr("es-MX", "en-US")),
     number = (n) => nf.format(n);
   const shortDay = (day) =>
     new Date(day + "T12:00:00Z")
-      .toLocaleDateString("es-MX", {
+      .toLocaleDateString(tr("es-MX", "en-US"), {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -22,33 +23,33 @@
       .toLowerCase();
   const esc = (v) => window.LigaNav.esc(v);
   const signed = (n) => (n > 0 ? "+" + n : String(n));
-  const score = (a, b) => (a == null || b == null ? "s/m" : a + "–" + b);
+  const score = (a, b) => (a == null || b == null ? tr("s/m", "n/a") : a + "–" + b);
   const style = { win: "#117e72", draw: "#edba56", loss: "#bf6855" };
   const eventName = {
-    goal: "Gol",
-    miss: "Penal fallado",
-    sub: "Cambio",
-    card: "Amarilla",
-    red: "Roja",
+    goal: tr("Gol", "Goal"),
+    miss: tr("Penal fallado", "Missed penalty"),
+    sub: tr("Cambio", "Substitution"),
+    card: tr("Amarilla", "Yellow card"),
+    red: tr("Roja", "Red card"),
     var: "VAR",
   };
   const detailName = {
-    "Normal Goal": "Gol",
-    "Own Goal": "Autogol",
-    Penalty: "Gol de penal",
-    "Yellow Card": "Amarilla",
-    "Red Card": "Roja",
-    "Missed Penalty": "Penal fallado",
-    "Goal cancelled": "Gol anulado",
-    "Goal Disallowed - offside": "Gol anulado · fuera de lugar",
-    "Penalty confirmed": "Penal confirmado",
-    "Penalty cancelled": "Penal anulado",
-    "Card upgrade": "Revisión de tarjeta",
-    "Goal confirmed": "Gol confirmado",
+    "Normal Goal": tr("Gol", "Goal"),
+    "Own Goal": tr("Autogol", "Own goal"),
+    Penalty: tr("Gol de penal", "Penalty goal"),
+    "Yellow Card": tr("Amarilla", "Yellow card"),
+    "Red Card": tr("Roja", "Red card"),
+    "Missed Penalty": tr("Penal fallado", "Missed penalty"),
+    "Goal cancelled": tr("Gol anulado", "Disallowed goal"),
+    "Goal Disallowed - offside": tr("Gol anulado · fuera de lugar", "Disallowed goal · offside"),
+    "Penalty confirmed": tr("Penal confirmado", "Penalty confirmed"),
+    "Penalty cancelled": tr("Penal anulado", "Penalty overturned"),
+    "Card upgrade": tr("Revisión de tarjeta", "Card review"),
+    "Goal confirmed": tr("Gol confirmado", "Goal confirmed"),
   };
   const eventLabel = (e) =>
     e[3] === "sub"
-      ? "Cambio"
+      ? tr("Cambio", "Substitution")
       : detailName[db.details[e[6]]] || db.details[e[6]] || eventName[e[3]];
   const getClock = (e) => e[0] + (e[1] ? "+" + e[1] : "") + "′";
   const csv = (q) => '"' + String(q ?? "").replaceAll('"', '""') + '"';
@@ -89,7 +90,7 @@
   );
   const pct = (k, n, digits = 0) =>
     n
-      ? ((100 * k) / n).toLocaleString("es-MX", {
+      ? ((100 * k) / n).toLocaleString(tr("es-MX", "en-US"), {
           minimumFractionDigits: digits,
           maximumFractionDigits: digits,
         }) + "%"
@@ -108,8 +109,8 @@
       "%"
     );
   }
-  function mount(root, initialId) {
-    let match = lookup.get(Number(initialId)) || lookup.get(721873);
+  function mount(root, initialId, previous) {
+    let match = lookup.get(Number(previous?.id ?? initialId)) || lookup.get(721873);
     if (match.status !== "ok") match = lookup.get(721873);
     let t = match.id === 721873 ? 44 : 45,
       offset = 0,
@@ -127,11 +128,11 @@
     root.innerHTML = `
 <div class="mx-pulse">
 <div class="mx-case-meta">
-<span class="mx-id">Liga MX varonil</span>
+<span class="mx-id">${tr("Liga MX varonil", "Men’s Liga MX")}</span>
 <span id="mx-round">
 </span>
 <button data-act="search" class="mx-search">
-<i aria-hidden="true">⌕</i> Buscar partido</button>
+<i aria-hidden="true">⌕</i> ${tr("Buscar partido", "Find a match")}</button>
 </div>
 <div class="mx-case">
 <div>
@@ -153,7 +154,7 @@
 <div id="mx-spark">
 </div>
 <div class="mx-final">
-<span>Marcador final</span>
+<span>${tr("Marcador final", "Final score")}</span>
 <b id="mx-ft">
 </b>
 </div>
@@ -163,25 +164,25 @@
 <div class="mx-chartboard">
 <div class="mx-figure-title">
 <div>
-<div class="eyebrow">Historial de resultados</div>
-<h2 id="mx-chart-title">El peso del marcador</h2>
+<div class="eyebrow">${tr("Historial de resultados", "Past results")}</div>
+<h2 id="mx-chart-title">${tr("El peso del marcador", "How the score changes the odds")}</h2>
 </div>
 <div class="mx-legend">
 <span>
 <i class="w">
-</i>Gana local</span>
+</i>${tr("Gana local", "Home win")}</span>
 <span>
 <i class="d">
-</i>Empate</span>
+</i>${tr("Empate", "Draw")}</span>
 <span>
 <i class="l">
-</i>Gana visita</span>
+</i>${tr("Gana visita", "Away win")}</span>
 </div>
 </div>
 <p class="mx-caption" id="mx-caption">
 </p>
 <div class="mx-canvas-wrap">
-<div id="mx-flow" role="img" aria-label="Área apilada con las frecuencias de victoria local, empate y victoria visitante a cada minuto">
+<div id="mx-flow" role="img" aria-label="${tr("Área apilada con las frecuencias de victoria local, empate y victoria visitante a cada minuto", "Stacked area chart of home-win, draw and away-win frequencies at each minute")}">
 </div>
 <div id="mx-line" class="mx-cross">
 <b>
@@ -189,18 +190,18 @@
 </div>
 </div>
 <div class="mx-transport">
-<button data-act="play" id="mx-play" title="Reproducir el partido" aria-label="Reproducir el partido">▶</button>
-<label for="mx-minute">Minuto <output id="mx-clock">
+<button data-act="play" id="mx-play" title="${tr("Reproducir el partido", "Play the match")}" aria-label="${tr("Reproducir el partido", "Play the match")}">▶</button>
+<label for="mx-minute">${tr("Minuto", "Minute")} <output id="mx-clock">
 </output>
 </label>
-<input type="range" id="mx-minute" min="0" max="90" step="1" aria-label="Minuto del partido">
-<button data-act="prevgoal" class="mx-skip">‹ Gol</button>
-<button data-act="nextgoal" class="mx-skip">Gol ›</button>
+<input type="range" id="mx-minute" min="0" max="90" step="1" aria-label="${tr("Minuto del partido", "Match minute")}">
+<button data-act="prevgoal" class="mx-skip">${tr("‹ Gol", "‹ Goal")}</button>
+<button data-act="nextgoal" class="mx-skip">${tr("Gol ›", "Goal ›")}</button>
 </div>
 </div>
 <aside class="mx-inspector">
 <div class="mx-inspector-top">
-<span class="eyebrow">En este minuto</span>
+<span class="eyebrow">${tr("En este minuto", "At this minute")}</span>
 <b id="mx-pin">
 </b>
 </div>
@@ -209,7 +210,7 @@
 <div class="mx-chance">
 <b id="mx-win">
 </b>
-<span>victorias<br>del local</span>
+<span>${tr("victorias", "home")}<br>${tr("del local", "wins")}</span>
 </div>
 <div id="mx-n" class="mx-n">
 </div>
@@ -220,29 +221,29 @@
 <div id="mx-results" class="mx-results">
 </div>
 <fieldset class="mx-test">
-<legend>Simular diferencia del local</legend>
+<legend>${tr("Simular diferencia del local", "Simulate the home goal difference")}</legend>
 <div>
-<button data-shift="-1">−1 gol</button>
-<button data-shift="0">Observada</button>
-<button data-shift="1">+1 gol</button>
+<button data-shift="-1">${tr("−1 gol", "−1 goal")}</button>
+<button data-shift="0">${tr("Observada", "Observed")}</button>
+<button data-shift="1">${tr("+1 gol", "+1 goal")}</button>
 </div>
 </fieldset>
 <label class="mx-check">
-<input type="checkbox" id="mx-club"> Solo antecedentes de <span id="mx-club-name">
-</span> como local</label>
+<input type="checkbox" id="mx-club"> ${tr("Solo antecedentes de", "Only past matches with")} <span id="mx-club-name">
+</span> ${tr("como local", "at home")}</label>
 </aside>
 </div>
 <section class="mx-sequence">
 <div class="mx-section-title">
 <div>
-<div class="eyebrow">Registro de campo</div>
-<h2>Secuencia del partido</h2>
+<div class="eyebrow">${tr("Registro de campo", "Match record")}</div>
+<h2>${tr("Secuencia del partido", "Match timeline")}</h2>
 </div>
-<label>Eventos <select id="mx-event-filter">
-<option value="all">Todos</option>
-<option value="goal">Goles</option>
-<option value="cards">Tarjetas</option>
-<option value="sub">Cambios</option>
+<label>${tr("Eventos", "Events")} <select id="mx-event-filter">
+<option value="all">${tr("Todos", "All")}</option>
+<option value="goal">${tr("Goles", "Goals")}</option>
+<option value="cards">${tr("Tarjetas", "Cards")}</option>
+<option value="sub">${tr("Cambios", "Substitutions")}</option>
 <option value="var">VAR</option>
 </select>
 </label>
@@ -252,7 +253,7 @@
 <div id="mx-event-note">
 </div>
 <details class="mx-detail">
-<summary id="mx-detail-title">Acta de eventos</summary>
+<summary id="mx-detail-title">${tr("Acta de eventos", "Event log")}</summary>
 <div id="mx-details">
 </div>
 </details>
@@ -260,10 +261,10 @@
 <section class="mx-analogs">
 <div class="mx-section-title">
 <div>
-<div class="eyebrow">Evidencia del cálculo</div>
-<h2 id="mx-cohort-title">Partidos comparables</h2>
+<div class="eyebrow">${tr("Evidencia del cálculo", "Supporting data")}</div>
+<h2 id="mx-cohort-title">${tr("Partidos comparables", "Comparable matches")}</h2>
 </div>
-<button data-act="csv" class="mx-btn">Descargar CSV ↓</button>
+<button data-act="csv" class="mx-btn">${tr("Descargar CSV ↓", "Download CSV ↓")}</button>
 </div>
 <div id="mx-cohort-desc">
 </div>
@@ -271,17 +272,17 @@
 <table>
 <thead>
 <tr>
-<th>Fecha</th>
-<th>Local</th>
-<th>Visitante</th>
-<th id="mx-at">Al corte</th>
+<th>${tr("Fecha", "Date")}</th>
+<th>${tr("Local", "Home")}</th>
+<th>${tr("Visitante", "Away")}</th>
+<th id="mx-at">${tr("Al corte", "At cutoff")}</th>
 <th>Final</th>
 <th>
-<label for="mx-outcome">Desenlace</label> <select id="mx-outcome" aria-label="Filtrar por desenlace">
-<option value="all">Todos</option>
-<option value="0">Victoria local</option>
-<option value="1">Empate</option>
-<option value="2">Victoria visita</option>
+<label for="mx-outcome">${tr("Desenlace", "Outcome")}</label> <select id="mx-outcome" aria-label="${tr("Filtrar por desenlace", "Filter by result")}">
+<option value="all">${tr("Todos", "All")}</option>
+<option value="0">${tr("Victoria local", "Home win")}</option>
+<option value="1">${tr("Empate", "Draw")}</option>
+<option value="2">${tr("Victoria visita", "Away win")}</option>
 </select>
 </th>
 </tr>
@@ -294,23 +295,23 @@
 </div>
 </section>
 <details class="mx-method mx-detail">
-<summary>Cómo se calculan las frecuencias y qué cubre el archivo</summary>
-<p>En cada minuto buscamos partidos de fase regular anteriores a la fecha seleccionada con la misma diferencia de goles local menos visitante. Contamos sus resultados finales. El intervalo de Wilson del 95% describe la incertidumbre de la proporción observada. La comparación por club restringe la muestra a sus partidos en casa. Cada minuto puede reunir un grupo diferente.</p>
-<p>Un gol al 45+ se contabiliza en el 45. El corte final agrupa el minuto 90 y todo su tiempo añadido. El acta conserva la marca exacta publicada. Las fechas se expresan en hora del centro de México. La simulación desplaza la diferencia de goles en todos los cortes, manteniendo los eventos del partido observado visibles.</p>
-<p>El archivo reúne ${number(db.meta.fixtures)} fichas y ${number(db.meta.events)} eventos. ${number(db.meta.eligible)} partidos de fase regular tienen un registro que reproduce tanto el descanso como el final, sin resolución administrativa. Las 63 fichas sin marcador y las dos resoluciones administrativas quedan fuera de la comparación. Los jugadores y los árbitros se identifican tal como los nombró el proveedor. Los porcentajes representan frecuencias de la liga en cada situación. <a href="${source}" target="_blank" rel="noreferrer">Kaggle · eventos ↗</a> · <a href="https://www.kaggle.com/datasets/gerardojaimeescareo/ligamx-matches-2016-2022" target="_blank" rel="noreferrer">Kaggle · partidos ↗</a>
+<summary>${tr("Cómo se calculan las frecuencias y qué cubre el archivo", "How frequencies are calculated and what the archive covers")}</summary>
+<p>${tr("En cada minuto buscamos partidos de fase regular anteriores a la fecha seleccionada con la misma diferencia de goles local menos visitante. Contamos sus resultados finales. El intervalo de Wilson del 95% describe la incertidumbre de la proporción observada. La comparación por club restringe la muestra a sus partidos en casa. Cada minuto puede reunir un grupo diferente.", "At each minute, the comparison includes earlier regular-season matches with the same home-minus-away goal difference. We count their final results. The 95% Wilson interval describes uncertainty in the observed proportion. The club filter restricts the sample to that club’s home fixtures. The comparison group can change from minute to minute.")}</p>
+<p>${tr("Un gol al 45+ se contabiliza en el 45. El corte final agrupa el minuto 90 y todo su tiempo añadido. El acta conserva la marca exacta publicada. Las fechas se expresan en hora del centro de México. La simulación desplaza la diferencia de goles en todos los cortes, manteniendo los eventos del partido observado visibles.", "A goal scored in first-half stoppage time counts at minute 45. The final cutoff includes all stoppage time after minute 90. The event log retains the published timestamp. Dates use central Mexico time. The simulation shifts the goal difference at every cutoff and keeps the actual match events visible.")}</p>
+<p>${tr("El archivo reúne", "The archive contains")} ${number(db.meta.fixtures)} ${tr("fichas y", "match records and")} ${number(db.meta.events)} ${tr("eventos.", "events.")} ${number(db.meta.eligible)} ${tr("partidos de fase regular tienen un registro que reproduce tanto el descanso como el final, sin resolución administrativa. Las 63 fichas sin marcador y las dos resoluciones administrativas quedan fuera de la comparación. Los jugadores y los árbitros se identifican tal como los nombró el proveedor. Los porcentajes representan frecuencias de la liga en cada situación.", "regular-season matches have a log that reproduces the halftime and full-time scores with no administrative ruling. The comparison excludes 63 fixtures with no score and two decided by administrative ruling. Players and referees retain the names published by the provider. Percentages represent league-wide frequencies for each match state.")} <a href="${source}" target="_blank" rel="noreferrer">${tr("Kaggle · eventos ↗", "Kaggle · events ↗")}</a> · <a href="https://www.kaggle.com/datasets/gerardojaimeescareo/ligamx-matches-2016-2022" target="_blank" rel="noreferrer">${tr("Kaggle · partidos ↗", "Kaggle · matches ↗")}</a>
 </p>
 </details>
 <dialog class="mx-dialog" id="mx-search-dialog">
 <header>
 <div>
-<div class="eyebrow">Archivo Kaggle · Liga MX varonil</div>
-<h2>Buscar partido</h2>
+<div class="eyebrow">${tr("Archivo Kaggle · Liga MX varonil", "Kaggle archive · Men’s Liga MX")}</div>
+<h2>${tr("Buscar partido", "Find a match")}</h2>
 </div>
-<button data-close aria-label="Cerrar">×</button>
+<button data-close aria-label="${tr("Cerrar", "Close")}">×</button>
 </header>
-<input id="mx-query" type="search" placeholder="Club, jugador, árbitro, estadio o fecha" aria-label="Buscar en el archivo">
+<input id="mx-query" type="search" placeholder="${tr("Club, jugador, árbitro, estadio o fecha", "Club, player, referee, stadium or date")}" aria-label="${tr("Buscar en el archivo", "Search the archive")}">
 <label class="mx-search-check">
-<input type="checkbox" id="mx-all"> Incluir fichas sin comparación minuto a minuto</label>
+<input type="checkbox" id="mx-all"> ${tr("Incluir fichas sin comparación minuto a minuto", "Include records without a minute-by-minute comparison")}</label>
 <div id="mx-search-count">
 </div>
 <div id="mx-search-rows">
@@ -363,11 +364,11 @@
             at +
             "′ · " +
             number(sm.total) +
-            " comparables</b><br>Gana local " +
+            ` ${tr("comparables", "comparable matches")}</b><br>${tr("Gana local", "Home win")} ` +
             pct(sm.counts[0], sm.total, 1) +
-            "<br>Empate " +
+            `<br>${tr("Empate", "Draw")} ` +
             pct(sm.counts[1], sm.total, 1) +
-            "<br>Gana visita " +
+            `<br>${tr("Gana visita", "Away win")} ` +
             pct(sm.counts[2], sm.total, 1)
           );
         },
@@ -408,7 +409,7 @@
           },
           series: c.map((color, i) => ({
             type: "line",
-            name: ["Gana local", "Empate", "Gana visita"][i],
+            name: [tr("Gana local", "Home win"), tr("Empate", "Draw"), tr("Gana visita", "Away win")][i],
             stack: "archive",
             data: series.map((s) =>
               s.total ? (100 * s.counts[i]) / s.total : null,
@@ -557,17 +558,17 @@
           "</b><strong>" +
           esc(eventLabel(e)) +
           "</strong> " +
-          esc(db.people[e[4]] || "Sin jugador registrado") +
+          esc(db.people[e[4]] || tr("Sin jugador registrado", "Player not recorded")) +
           " <span>· " +
           esc(e[2] === 0 ? match.h : match.a) +
           (db.people[e[5]]
             ? " · " +
-              (e[3] === "goal" ? "Asistencia: " : "") +
+              (e[3] === "goal" ? tr("Asistencia: ", "Assist: ") : "") +
               esc(db.people[e[5]])
             : "") +
           "</span>"
-        : "<span>Sin eventos de este tipo hasta el corte.</span>";
-      el("detail-title").textContent = "Acta de eventos (" + list.length + ")";
+        : `<span>${tr("Sin eventos de este tipo hasta el corte.", "No events of this type by the cutoff.")}</span>`;
+      el("detail-title").textContent = tr("Acta de eventos (", "Event log (") + list.length + ")";
       el("details").innerHTML =
         list
           .map(
@@ -585,7 +586,7 @@
               (db.people[e[5]] ? " / " + esc(db.people[e[5]]) : "") +
               "</span></button>",
           )
-          .join("") || "<p>Sin registros de este tipo.</p>";
+          .join("") || `<p>${tr("Sin registros de este tipo.", "No events of this type.")}</p>`;
     }
     function pageButtons(id, page, total, per, key) {
       el(id).innerHTML =
@@ -594,18 +595,18 @@
           ? number(page * per + 1) +
             "–" +
             number(Math.min(total, (page + 1) * per)) +
-            " de " +
+            tr(" de ", " of ") +
             number(total)
-          : "0 resultados") +
+          : tr("0 resultados", "0 results")) +
         '</span><button data-page="' +
         key +
         '" data-dir="-1" ' +
         (page === 0 ? "disabled" : "") +
-        ' aria-label="Página anterior">‹</button><button data-page="' +
+        ` aria-label="${tr("Página anterior", "Previous page")}">‹</button><button data-page="` +
         key +
         '" data-dir="1" ' +
         ((page + 1) * per >= total ? "disabled" : "") +
-        ' aria-label="Página siguiente">›</button>';
+        ` aria-label="${tr("Página siguiente", "Next page")}">›</button>`;
     }
     function showCohort() {
       const rows = cohort
@@ -634,15 +635,15 @@
               score(...r.ft) +
               '</b></td><td><button data-match="' +
               r.id +
-              '" title="Abrir este partido">' +
-              ["Gana local", "Empate", "Gana visita"][s.outcome] +
+              `" title="${tr("Abrir este partido", "Open this match")}">` +
+              [tr("Gana local", "Home win"), tr("Empate", "Draw"), tr("Gana visita", "Away win")][s.outcome] +
               " ↗</button></td></tr>"
             );
           })
           .join("") ||
-        '<tr><td colspan="6">No hay partidos que cumplan este filtro.</td></tr>';
+        `<tr><td colspan="6">${tr("No hay partidos que cumplan este filtro.", "No matches meet this filter.")}</td></tr>`;
       pageButtons("example-pages", analogsPage, rows.length, 6, "examples");
-      el("at").textContent = "Al " + t + "′";
+      el("at").textContent = tr("Al ", "At ") + t + "′";
     }
     function pickTime(newTime, event = null) {
       t = Math.max(0, Math.min(90, Math.round(newTime)));
@@ -663,28 +664,28 @@
       el("clock").textContent = t === 90 ? "Final" : t + "′";
       el("pin").textContent = t === 90 ? "FT" : t + "′";
       el("state").textContent =
-        (t === 90 ? "Final · " : "") +
-        (offset ? "Escenario · " : "") +
+        (t === 90 ? tr("Final · ", "Full time · ") : "") +
+        (offset ? tr("Escenario · ", "Scenario · ") : "") +
         (dif === 0
-          ? "Marcador empatado"
-          : "Local " +
-            (dif > 0 ? "arriba" : "abajo") +
-            " por " +
+          ? tr("Marcador empatado", "Scores level")
+          : tr("Local ", "Home ") +
+            (dif > 0 ? tr("arriba", "ahead") : tr("abajo", "behind")) +
+            tr(" por ", " by ") +
             Math.abs(dif));
       el("win").textContent = pct(counts[0], n, 1);
       el("n").innerHTML =
         "<b>" +
         number(counts[0]) +
-        " de " +
+        tr(" de ", " of ") +
         number(n) +
-        "</b> locales ganaron" +
-        (n ? ". IC 95%: " + interval(counts[0], n) + "." : ".");
+        `</b> ${tr("locales ganaron", "home teams won")}` +
+        (n ? tr(". IC 95%: ", ". 95% CI: ") + interval(counts[0], n) + "." : ".");
       // At high sample sizes each colored run is a share rather than a single match.
       const units = el("units");
       units.innerHTML = "";
       if (n <= 100) {
         units.className = "mx-outcomes mx-match-units";
-        units.setAttribute("aria-label", n + " marcas, una por antecedente");
+        units.setAttribute("aria-label", n + tr(" marcas, una por antecedente", " marks, one for each comparable match"));
         for (const r of [...cohort].sort(
           (a, b) => matrix.get(a.id).outcome - matrix.get(b.id).outcome,
         )) {
@@ -694,12 +695,12 @@
           mark.className = ["w", "d", "l"][s.outcome];
           mark.dataset.match = r.id;
           mark.title = r.h + " " + score(...r.ft) + " " + r.a + " · " + r.day;
-          mark.setAttribute("aria-label", "Abrir " + mark.title);
+          mark.setAttribute("aria-label", tr("Abrir ", "Open ") + mark.title);
           units.appendChild(mark);
         }
       } else {
         units.className = "mx-outcomes mx-share";
-        units.setAttribute("aria-label", "Distribución de desenlaces");
+        units.setAttribute("aria-label", tr("Distribución de desenlaces", "Outcome distribution"));
         counts.forEach((k, i) => {
           const part = document.createElement("i");
           part.className = ["w", "d", "l"][i];
@@ -708,12 +709,12 @@
         });
       }
       el("which").textContent =
-        "Ver " +
+        tr("Ver ", "View ") +
         number(counts[0]) +
-        (counts[0] === 1 ? " victoria local" : " victorias locales") +
+        (counts[0] === 1 ? tr(" victoria local", " home win") : tr(" victorias locales", " home wins")) +
         " ↘";
       el("which").disabled = !counts[0];
-      el("results").innerHTML = ["Local", "Empate", "Visita"]
+      el("results").innerHTML = [tr("Local", "Home"), tr("Empate", "Draw"), tr("Visita", "Away")]
         .map(
           (name, i) =>
             '<div><i class="' +
@@ -738,17 +739,17 @@
       );
       el("cohort-desc").textContent =
         number(n) +
-        " partidos anteriores al " +
+        tr(" partidos anteriores al ", " earlier matches before ") +
         shortDay(match.day) +
-        " con diferencia local de " +
+        tr(" con diferencia local de ", " with a home goal difference of ") +
         signed(dif) +
-        " al " +
+        tr(" al ", " at ") +
         t +
         "′." +
-        (n > 0 && n < 25 ? " Muestra pequeña." : "");
+        (n > 0 && n < 25 ? tr(" Muestra pequeña.", " Small sample.") : "");
       el("caption").textContent =
-        "Desenlaces de partidos anteriores con la misma diferencia de goles en cada minuto." +
-        (offset ? " Escenario: " + signed(offset) + " gol para el local." : "");
+        tr("Desenlaces de partidos anteriores con la misma diferencia de goles en cada minuto.", "Results of earlier matches with the same goal difference at each minute.") +
+        (offset ? tr(" Escenario: ", " Scenario: ") + signed(offset) + tr(" gol para el local.", " goal for the home side.") : "");
       showCohort();
       crosshair();
       eventInfo();
@@ -757,8 +758,8 @@
       if (playing) clearInterval(playing);
       playing = 0;
       el("play").textContent = "▶";
-      el("play").setAttribute("aria-label", "Reproducir el partido");
-      el("play").title = "Reproducir el partido";
+      el("play").setAttribute("aria-label", tr("Reproducir el partido", "Play the match"));
+      el("play").title = tr("Reproducir el partido", "Play the match");
     }
     function sparkline() {
       const game = matrix.get(match.id),
@@ -782,29 +783,29 @@
       }
       path += " H" + px(90);
       el("spark").innerHTML =
-        '<svg viewBox="0 0 170 42" aria-label="Diferencia de goles del local durante el partido" role="img"><path d="M4 ' +
+        `<svg viewBox="0 0 170 42" aria-label="${tr("Diferencia de goles del local durante el partido", "Home goal difference throughout the match")}" role="img"><path d="M4 ` +
         py(0) +
         ' H162" stroke="#a9b7aa" stroke-dasharray="2 3" fill="none"/><path d="' +
         path +
         '" stroke="#147668" fill="none" stroke-width="2.3"/>' +
         markers +
-        "</svg><small>Diferencia de goles · 0–90′</small>";
+        `</svg><small>${tr("Diferencia de goles · 0–90′", "Goal difference · 0–90′")}</small>`;
     }
     function initialize() {
       el("home").textContent = match.h;
       el("away").textContent = match.a;
       el("round").textContent =
-        match.cut + " " + match.year + "  /  Jornada " + match.round;
+        match.cut + " " + match.year + tr("  /  Jornada ", "  / Matchday ") + match.round;
       el("place").textContent =
         shortDay(match.day) +
         "   ·   " +
         (match.v === "Estadio Olímpico de Universitario"
           ? "Estadio Olímpico Universitario"
-          : match.v || "Sede sin registrar");
+          : match.v || tr("Sede sin registrar", "Venue not recorded"));
       el("ft").textContent = score(...match.ft);
       el("club-name").textContent = match.h;
       el("chart-title").textContent =
-        match.id === 721873 ? "La remontada de Pumas" : "El peso del marcador";
+        match.id === 721873 ? tr("La remontada de Pumas", "Pumas’ comeback") : tr("El peso del marcador", "How the score changes the odds");
       sparkline();
       recompute();
       drawFlow();
@@ -819,7 +820,7 @@
         .reverse();
       el("search-count").textContent =
         number(found.length) +
-        (allMatches ? " fichas" : " partidos con secuencia validada");
+        (allMatches ? tr(" fichas", " records") : tr(" partidos con secuencia validada", " matches with a validated timeline"));
       el("search-rows").innerHTML =
         found
           .slice(searchPage * 9, searchPage * 9 + 9)
@@ -838,14 +839,14 @@
               " " +
               r.year +
               " · " +
-              esc(r.v || "Sede sin registrar") +
+              esc(r.v || tr("Sede sin registrar", "Venue not recorded")) +
               "</small></div>" +
               (r.status === "ok"
-                ? '<button data-match="' + r.id + '">Abrir ↗</button>'
-                : '<button data-record="' + r.id + '">Ficha ↗</button>') +
+                ? '<button data-match="' + r.id + `">${tr("Abrir ↗", "Open ↗")}</button>`
+                : '<button data-record="' + r.id + `">${tr("Ficha ↗", "Record ↗")}</button>`) +
               "</div>",
           )
-          .join("") || "<p>Sin coincidencias.</p>";
+          .join("") || `<p>${tr("Sin coincidencias.", "No matches found.")}</p>`;
       pageButtons("search-pages", searchPage, found.length, 9, "archive");
     }
     function openMatch(id) {
@@ -870,22 +871,22 @@
           "afterend",
           '<p class="mx-record"><b>' +
             shortDay(r.day) +
-            "</b> · Árbitro: " +
-            esc(r.ref || "Sin registrar") +
-            " · Descanso: " +
+            `</b> ${tr("· Árbitro:", "· Referee:")} ` +
+            esc(r.ref || tr("Sin registrar", "Not recorded")) +
+            tr(" · Descanso: ", " · Halftime: ") +
             esc(r.ht.map((x) => x ?? "—").join("–")) +
             " · " +
             r.events.length +
-            " eventos · " +
+            tr(" eventos · ", " events · ") +
             ({
-              unplayed: "Programado sin marcador",
+              unplayed: tr("Programado sin marcador", "Scheduled, no score recorded"),
               award:
-                "Resolución administrativa; la ficha conserva el registro de campo",
-              post: "Fase eliminatoria",
-              missing: "Sin acta de eventos",
-              half: "Descanso sin concordancia",
-              score: "Final sin concordancia",
-              team: "Equipo sin concordancia",
+                tr("Resolución administrativa; la ficha conserva el registro de campo", "Administrative ruling; the original event record is retained"),
+              post: tr("Fase eliminatoria", "Knockout stage"),
+              missing: tr("Sin acta de eventos", "No event log"),
+              half: tr("Descanso sin concordancia", "Halftime discrepancy"),
+              score: tr("Final sin concordancia", "Full-time discrepancy"),
+              team: tr("Equipo sin concordancia", "Team mismatch"),
             }[r.status] || "") +
             "</p>",
         );
@@ -937,8 +938,8 @@
           }
           if (t === 90) pickTime(0);
           el("play").textContent = "Ⅱ";
-          el("play").title = "Pausar";
-          el("play").setAttribute("aria-label", "Pausar");
+          el("play").title = tr("Pausar", "Pause");
+          el("play").setAttribute("aria-label", tr("Pausar", "Pause"));
           playing = setInterval(() => {
             pickTime(t + 1);
             if (t === 90) stop();
@@ -979,20 +980,20 @@
               ];
             });
           window.LigaNav.download(
-            "comparables-" + match.id + "-" + t + "min.csv",
+            tr("comparables-", "comparable-") + match.id + "-" + t + "min.csv",
             "\uFEFF" +
               [
                 [
                   "id",
-                  "fecha",
-                  "local",
-                  "visitante",
-                  "minuto",
-                  "goles_local_corte",
-                  "goles_visita_corte",
-                  "goles_local_final",
-                  "goles_visita_final",
-                  "ajuste_escenario",
+                  tr("fecha", "date"),
+                  tr("local", "home"),
+                  tr("visitante", "away"),
+                  tr("minuto", "minute"),
+                  tr("goles_local_corte", "home_goals_at_cutoff"),
+                  tr("goles_visita_corte", "away_goals_at_cutoff"),
+                  tr("goles_local_final", "home_goals_final"),
+                  tr("goles_visita_final", "away_goals_final"),
+                  tr("ajuste_escenario", "scenario_adjustment"),
                 ],
                 ...out,
               ]
@@ -1053,6 +1054,17 @@
     root.addEventListener("click", onClick);
     root.addEventListener("input", onInput);
     root.addEventListener("change", onChange);
+    if (previous) {
+      t = previous.minute;
+      offset = previous.offset;
+      clubOnly = previous.clubOnly;
+      eventFilter = previous.eventFilter;
+      analogsOutcome = previous.analogsOutcome;
+      el("club").checked = clubOnly;
+      el("event-filter").value = eventFilter;
+      el("outcome").value = analogsOutcome;
+    }
+    root.demoScenario = () => ({id:match.id, minute:t, offset, clubOnly, eventFilter, analogsOutcome});
     initialize();
     let mounted = true;
     const resize = () => {
@@ -1080,20 +1092,20 @@
           t +
           "′",
         observation:
-          "Marcador observado " +
+          tr("Marcador observado ", "Observed score ") +
           score(a.h[t], a.a[t]) +
-          ". Diferencia local analizada " +
+          tr(". Diferencia local analizada ", ". Home goal difference analyzed: ") +
           signed(a.h[t] - a.a[t] + offset) +
           ". " +
           s.counts[0] +
-          " de " +
+          tr(" de ", " of ") +
           s.total +
-          " locales comparables ganaron (" +
+          tr(" locales comparables ganaron (", " comparable home teams won (") +
           pct(s.counts[0], s.total, 1) +
           ").",
         method:
-          "Comparables de fase regular anteriores a la fecha del encuentro, con actas conciliadas al descanso y al final, excluyendo resoluciones administrativas." +
-          (clubOnly ? " Filtro de local: " + match.h + "." : ""),
+          tr("Comparables de fase regular anteriores a la fecha del encuentro, con actas conciliadas al descanso y al final, excluyendo resoluciones administrativas.", "Earlier regular-season matches with event logs reconciled at halftime and full time. Administrative rulings are excluded.") +
+          (clubOnly ? tr(" Filtro de local: ", " Home team filter: ") + match.h + "." : ""),
         url: source,
       };
     };
@@ -1109,6 +1121,5 @@
       delete root.ligaEvidence;
     };
   }
-  window.LigaModules = window.LigaModules || {};
-  window.LigaModules.pulse = mount;
-})();
+  return mount;
+});

@@ -1,6 +1,8 @@
 <!doctype html>
-<html lang="es-MX"><head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="assets/indice-mx.svg"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132c30"><title>Índice MX · Observatorio de futbol</title>
+<html lang="es-MX"><head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="assets/indice-mx.svg"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132c30"><title>Índice MX · Inteligencia para la FMF</title>
+<script src="liga/i18n.js"></script>
 <link rel="stylesheet" href="liga/shell.css">
+<link rel="stylesheet" href="liga/federacion/demo.css">
 <link rel="stylesheet" href="liga/pulse/demo.css">
 <link rel="stylesheet" href="liga/race/demo.css">
 <link rel="stylesheet" href="liga/performance/demo.css">
@@ -10,18 +12,29 @@
 <link rel="stylesheet" href="liga/commercial/demo.css">
 <link rel="stylesheet" href="liga/value/demo.css">
 </head><body>
-<a class="skip" href="#workspace">Ir al análisis</a>
-<header class="mast"><div class="mast-inner"><a class="wordmark" href="#pulse" aria-label="Índice MX, pulso del partido"><i class="im-mark" aria-hidden="true"><b></b><b></b><b></b></i>ÍNDICE<span>MX</span></a><div class="mast-purpose">Observatorio de futbol mexicano</div><button id="notes-toggle" class="mast-action" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 5h12v16l-6-4-6 4z"/></svg>Cuaderno <b id="note-count">0</b></button></div></header>
+<a class="skip" data-en="Skip to analysis" href="#workspace">Ir al análisis</a>
+<header class="mast"><div class="mast-inner">
+<a class="wordmark" href="#federacion" aria-label="Índice MX"><i class="im-mark" aria-hidden="true"><b></b><b></b><b></b></i>ÍNDICE<span>MX</span></a>
+<div class="mast-purpose" data-en="FMF decision support">Inteligencia para la FMF</div>
+<div class="mast-tools"><div class="language-switch" role="group" aria-label="Idioma / Language"><button type="button" data-language="es" lang="es" aria-label="Español" aria-pressed="true">ES</button><button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div>
+<button id="notes-toggle" class="mast-action" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 5h12v16l-6-4-6 4z"/></svg><span data-en="Notebook">Cuaderno</span> <b id="note-count">0</b></button></div></div></header>
 <nav class="route-nav" aria-label="Vistas del observatorio"><div class="route-inner">
-<a href="#pulse" data-route="pulse">Pulso del partido</a><a href="#race" data-route="race">Carrera a la liguilla</a><a href="#performance" data-route="performance">Rendimiento</a><a href="#commercial" data-route="commercial">Patrocinios</a><a href="#archive" data-route="archive">Territorio</a><a href="#value" data-route="value">Valor para la FMF</a><a href="#evidence" data-route="evidence">Diagnóstico FMF <span aria-hidden="true">↗</span></a>
+<a href="#federacion" data-route="federacion" data-en="Youth scouting">Visorías</a>
+<a href="#seleccion" data-route="seleccion" data-en="National team">Selección nacional</a>
+<a href="#derechos" data-route="derechos" data-en="Commercial rights">Derechos comerciales</a>
+<a href="#evidence" data-route="evidence" data-en="AI assessment">Diagnóstico de IA</a>
+<details class="league-menu"><summary data-en="Liga MX analysis">Análisis de Liga MX</summary><div class="league-options">
+<a href="#pulse" data-route="pulse" data-en="Match pulse">Pulso del partido</a><a href="#race" data-route="race" data-en="Playoff race">Carrera a la liguilla</a><a href="#performance" data-route="performance" data-en="Club performance">Rendimiento de clubes</a><a href="#commercial" data-route="commercial" data-en="Sponsorship scenarios">Escenarios de patrocinio</a><a href="#archive" data-route="archive" data-en="Venues and attendance">Sedes y asistencia</a><a href="#value" data-route="value" data-en="Capability assessment">Evaluación de capacidades</a></div></details>
 </div></nav>
-<main class="work" id="workspace" tabindex="-1"><section id="view-head"></section><section id="room"></section><div class="capture-row" hidden><button id="capture" type="button">＋ Guardar hallazgo en el cuaderno</button><span role="status" id="capture-status"></span><a id="capability-link" hidden>Qué decisión permite tomar ↗</a></div></main>
-<footer class="colophon"><b>ÍNDICE MX</b><span>Archivo de Liga MX varonil · Resultados 2010–2026 · Eventos 2016–2023</span><a href="#evidence">Fuentes y método ↗</a></footer>
+<main class="work" id="workspace" tabindex="-1"><section id="view-head"></section><section id="room"></section><div class="capture-row" hidden><button id="capture" data-en="＋ Save finding to notebook" type="button">＋ Guardar hallazgo en el cuaderno</button><span role="status" id="capture-status"></span><a id="capability-link" data-en="View decision supported ↗" hidden>Qué decisión permite tomar ↗</a></div></main>
+<footer class="colophon"><b>ÍNDICE MX</b><span data-en="December 2026 · Preliminary assessment using public sources">Diciembre de 2026 · Evaluación preliminar con fuentes públicas</span><a href="#evidence" data-en="Sources and method ↗">Fuentes y método ↗</a></footer>
 <a id="research-pdf" hidden href="output/pdf/Diagnostico-IA-FMF.pdf" download="Diagnostico-IA-FMF.pdf">Descargar diagnóstico</a>
 <a id="value-pdf" hidden href="output/pdf/Capacidades-y-retorno-FMF.pdf" download="Capacidades-y-retorno-FMF.pdf">Descargar caso de negocio</a>
-<dialog id="notebook" class="drawer"><header><div><div class="eyebrow">Sesión de trabajo</div><h2>Cuaderno de hallazgos</h2></div><button data-close aria-label="Cerrar">×</button></header><div id="note-items"></div><button id="notes-download">Descargar cuaderno (.txt)</button></dialog>
+<a id="research-pdf-en" hidden href="output/pdf/FMF-AI-Assessment.pdf" download="FMF-AI-Assessment.pdf">Download assessment</a>
+<a id="value-pdf-en" hidden href="output/pdf/FMF-Capabilities-and-Value.pdf" download="FMF-Capabilities-and-Value.pdf">Download business case</a>
+<dialog id="notebook" class="drawer"><header><div><div class="eyebrow" data-en="Working session">Sesión de trabajo</div><h2 data-en="Findings notebook">Cuaderno de hallazgos</h2></div><button data-close aria-label="Cerrar">×</button></header><div id="note-items"></div><button id="notes-download" data-en="Download notebook (.txt)">Descargar cuaderno (.txt)</button></dialog>
 <script src="liga/vendor/echarts.common.min.js"></script>
-<script src="research.js"></script>
+<script src="liga/demo-i18n.js"></script>
 <script src="liga/data/matches.js"></script>
 <script src="liga/data/audit.js"></script>
 <script src="liga/data/holdout.js"></script>
@@ -39,9 +52,17 @@
 <script src="liga/evidence/mexico.js"></script>
 <script src="liga/evidence/peers.js"></script>
 <script src="liga/evidence/fieldwork.js"></script>
+<script src="liga/evidence/mexico.en.js"></script>
+<script src="liga/evidence/peers.en.js"></script>
+<script src="liga/evidence/fieldwork.en.js"></script>
 <script src="liga/evidence/demo.js"></script>
 <script src="liga/commercial/model.js"></script>
 <script src="liga/commercial/demo.js"></script>
 <script src="liga/value/demo.js"></script>
+<script src="studio/replay/data.js"></script>
+<script src="liga/federacion/visits.js"></script>
+<script src="liga/federacion/demo.js"></script>
+<script src="liga/federacion/selection.js"></script>
+<script src="liga/federacion/rights.js"></script>
 <script src="liga/shell.js"></script>
 </body></html>

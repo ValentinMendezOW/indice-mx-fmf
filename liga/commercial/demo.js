@@ -1,13 +1,14 @@
 /* Workbench for packaging past Liga MX fixtures under a hypothetical rights agreement. */
-(() => {
+window.LigaModules ||= {};
+window.LigaModules.commercial = window.IndiceDemoRenderer(function (tr) {
   "use strict";
 
   const prices = window.LigaCommercial.financeDefaults;
-  const fmt = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 0 });
-  const inputAmount = new Intl.NumberFormat("es-MX", {
+  const fmt = new Intl.NumberFormat(tr("es-MX", "en-US"), { maximumFractionDigits: 0 });
+  const inputAmount = new Intl.NumberFormat(tr("es-MX", "en-US"), {
     maximumFractionDigits: 6,
   });
-  const decimal = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 1 });
+  const decimal = new Intl.NumberFormat(tr("es-MX", "en-US"), { maximumFractionDigits: 1 });
   const num = (value) => (Number.isFinite(value) ? fmt.format(value) : "—");
   const mxn = (value) =>
     Number.isFinite(value)
@@ -16,11 +17,11 @@
   const club = (id) => window.LIGA_DATA.clubs[id]?.name || id;
   const tournament = (id) =>
     window.LIGA_HOLDOUT.sources.find((s) => s.id === id)?.label ||
-    "Tres torneos";
+    tr("Tres torneos", "Three tournaments");
   const esc = (v) => window.LigaNav.esc(v);
   const date = (d) =>
     new Date(d + "T12:00:00Z")
-      .toLocaleDateString("es-MX", {
+      .toLocaleDateString(tr("es-MX", "en-US"), {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -35,7 +36,7 @@
   const amount = (basket) =>
     Number.isFinite(basket.totalAttendance)
       ? num(basket.totalAttendance)
-      : num(basket.knownAttendance) + " parciales";
+      : num(basket.knownAttendance) + tr(" parciales", " partial");
 
   function cumulative(basket) {
     let sum = 0;
@@ -50,9 +51,9 @@
     ];
   }
 
-  function mount(root) {
+  function mount(root, _arg, previous) {
     const model = window.LigaCommercial;
-    let selection = { ...model.defaults };
+    let selection = { ...model.defaults, ...previous?.selection };
     let inputs = { ...prices };
     let plan = null,
       basket = null,
@@ -60,20 +61,20 @@
       policy = "preseason",
       edited = false;
     let priceValid = true,
-      eligibleHosts = null;
+      eligibleHosts = previous?.eligibleHosts || null;
     let chart = null,
       observer = null;
     const q = (name) => root.querySelector('[data-co="' + name + '"]');
-    let comparison = "baseline";
+    let comparison = previous?.comparison || "baseline";
     const referenceBasket = () => plan[comparison] || plan.baseline;
     const referenceLabel = () =>
-      comparison === "hostOnly" ? "Historial del local" : "Orden de calendario";
+      comparison === "hostOnly" ? tr("Historial del local", "Home attendance history") : tr("Orden de calendario", "Fixture order");
     const stateLabel = () =>
       edited
-        ? "Paquete editado"
+        ? tr("Paquete editado", "Edited package")
         : policy === "preseason"
-          ? "Plan de pretemporada"
-          : "Máximo observado";
+          ? tr("Plan de pretemporada", "Preseason plan")
+          : tr("Máximo observado", "Observed maximum");
     const allHosts = () =>
       [
         ...new Set(
@@ -84,73 +85,74 @@
             )
             .map((g) => g.home),
         ),
-      ].sort((a, b) => club(a).localeCompare(club(b), "es"));
+      ].sort((a, b) => club(a).localeCompare(club(b), tr("es", "en")));
     const byId = (id) => basket?.fixtures.find((g) => g.id === id);
     root.innerHTML = `
-      <section class="co-workbench" aria-label="Planificación comercial">
+      <section class="co-workbench" aria-label="${tr("Planificación comercial", "Commercial planning")}">
+        <p class="co-scope">${tr("Este ejercicio utiliza asistencia de Liga MX. Para valorar un patrocinio de selecciones, Comercial debe sustituir estos partidos por activos cuyo titular y reparto contractual haya verificado la FMF.", "This exercise uses Liga MX attendance. To price a national-team sponsorship, Commercial must substitute assets whose rights holder and contractual split FMF has verified.")}</p>
         <div class="co-controls">
-          <label>Torneo<select data-co="tour"></select></label>
-          <label>Activaciones<select data-co="slots"></select></label>
-          <label>Mínimo de clubes locales<select data-co="minHosts"></select></label>
-          <label>Máximo por club<select data-co="maxPerHost"></select></label>
-          <button type="button" data-co-action="hosts" data-co="host-button">Clubes del escenario</button>
+          <label>${tr("Torneo", "Tournament")}<select data-co="tour"></select></label>
+          <label>${tr("Activaciones", "Activations")}<select data-co="slots"></select></label>
+          <label>${tr("Mínimo de clubes locales", "Minimum home clubs")}<select data-co="minHosts"></select></label>
+          <label>${tr("Máximo por club", "Maximum per club")}<select data-co="maxPerHost"></select></label>
+          <button type="button" data-co-action="hosts" data-co="host-button">${tr("Clubes del escenario", "Scenario clubs")}</button>
         </div>
-        <dialog class="mx-dialog co-dialog" data-co="dialog"><header><div><div class="eyebrow">Inventario supuesto</div><h2>Clubes incluidos</h2></div><button data-close aria-label="Cerrar">×</button></header>
-          <p>Incluye los clubes cuyo inventario quieras probar. La propuesta comercial requiere autorización del titular de cada derecho.</p>
+        <dialog class="mx-dialog co-dialog" data-co="dialog"><header><div><div class="eyebrow">${tr("Inventario supuesto", "Assumed inventory")}</div><h2>${tr("Clubes incluidos", "Included clubs")}</h2></div><button data-close aria-label="${tr("Cerrar", "Close")}">×</button></header>
+          <p>${tr("Incluye los clubes cuyo inventario quieras probar. La propuesta comercial requiere autorización del titular de cada derecho.", "Choose the clubs whose inventory you want to test. A sales proposal requires permission from each rights holder.")}</p>
           <div class="co-hosts" data-co="hosts"></div>
-          <div class="co-dialog-actions"><button type="button" data-co-action="all-hosts">Marcar todos</button><button type="button" data-co-action="apply-hosts">Aplicar selección</button></div>
+          <div class="co-dialog-actions"><button type="button" data-co-action="all-hosts">${tr("Marcar todos", "Select all")}</button><button type="button" data-co-action="apply-hosts">${tr("Aplicar selección", "Apply selection")}</button></div>
         </dialog>
         <div data-co="empty" class="co-empty" hidden></div>
         <div data-co="analysis">
           <div class="co-grid">
             <section class="co-figure">
-              <div class="co-figure-head"><div><div class="eyebrow">Entrega del paquete</div><h2>Entradas por activación</h2></div>
-                <div class="co-modes"><button type="button" data-co-policy="preseason">Pretemporada</button><button type="button" data-co-policy="best">Máximo observado</button></div>
+              <div class="co-figure-head"><div><div class="eyebrow">${tr("Entrega del paquete", "Package delivery")}</div><h2>${tr("Entradas por activación", "Admissions per activation")}</h2></div>
+                <div class="co-modes"><button type="button" data-co-policy="preseason">${tr("Pretemporada", "Preseason")}</button><button type="button" data-co-policy="best">${tr("Máximo observado", "Observed maximum")}</button></div>
               </div>
               <p data-co="caption" class="co-caption"></p>
               <div class="co-vitals">
                 <div><span><i class="co-teal"></i><span data-co="name"></span></span><b data-co="volume"></b></div>
-                <div><span><i class="co-gold"></i><select data-co="benchmark" aria-label="Política de comparación"><option value="baseline">Orden de calendario</option><option value="hostOnly">Historial del local</option></select></span><b data-co="reference"></b></div>
-                <div><span>Clubes locales del plan</span><b data-co="host-count"></b></div>
+                <div><span><i class="co-gold"></i><select data-co="benchmark" aria-label="${tr("Política de comparación", "Comparison policy")}"><option value="baseline">${tr("Orden de calendario", "Fixture order")}</option><option value="hostOnly">${tr("Historial del local", "Home attendance history")}</option></select></span><b data-co="reference"></b></div>
+                <div><span>${tr("Clubes locales del plan", "Home clubs in the plan")}</span><b data-co="host-count"></b></div>
               </div>
-              <div class="co-plot" data-co="plot" role="img" aria-label="Entradas acumuladas por activación del plan y del paquete por orden de calendario"></div>
+              <div class="co-plot" data-co="plot" role="img" aria-label="${tr("Entradas acumuladas por activación del plan y del paquete por orden de calendario", "Cumulative admissions by activation for the plan and the fixture-order package")}"></div>
               <p class="co-delta" data-co="delta"></p>
             </section>
             <aside class="co-finance">
-              <div class="eyebrow">Supuestos editables · MXN</div>
-              <h2>Cuenta del operador</h2>
+              <div class="eyebrow">${tr("Supuestos editables · MXN", "Editable assumptions · MXN")}</div>
+              <h2>${tr("Cuenta del operador", "Operator economics")}</h2>
               <div class="co-ledger">
-                <label><span>Precio al patrocinador</span><span><i>$</i><input data-co-price="fee" type="number" min="0" step="any" aria-label="Precio del paquete al patrocinador en pesos"></span></label>
-                <label><span>Participación del operador</span><span><i>%</i><input data-co-price="sharePct" type="number" min="0" max="100" step="any" aria-label="Porcentaje del precio que retiene el operador"></span></label>
-                <label><span>Costo por activación</span><span><i>$</i><input data-co-price="perFixture" type="number" min="0" step="any" aria-label="Costo por activación en pesos"></span></label>
-                <label><span>Costos fijos del paquete</span><span><i>$</i><input data-co-price="fixed" type="number" min="0" step="any" aria-label="Costos fijos del paquete en pesos"></span></label>
-                <label><span>Derechos adicionales</span><span><i>$</i><input data-co-price="rights" type="number" min="0" step="any" aria-label="Costo total adicional de derechos en pesos"></span></label>
+                <label><span>${tr("Precio al patrocinador", "Sponsor price")}</span><span><i>$</i><input data-co-price="fee" type="number" min="0" step="any" aria-label="${tr("Precio del paquete al patrocinador en pesos", "Package price charged to the sponsor, in pesos")}"></span></label>
+                <label><span>${tr("Participación del operador", "Operator share")}</span><span><i>%</i><input data-co-price="sharePct" type="number" min="0" max="100" step="any" aria-label="${tr("Porcentaje del precio que retiene el operador", "Percentage of the price retained by the operator")}"></span></label>
+                <label><span>${tr("Costo por activación", "Cost per activation")}</span><span><i>$</i><input data-co-price="perFixture" type="number" min="0" step="any" aria-label="${tr("Costo por activación en pesos", "Cost per activation, in pesos")}"></span></label>
+                <label><span>${tr("Costos fijos del paquete", "Fixed package costs")}</span><span><i>$</i><input data-co-price="fixed" type="number" min="0" step="any" aria-label="${tr("Costos fijos del paquete en pesos", "Fixed package costs, in pesos")}"></span></label>
+                <label><span>${tr("Derechos adicionales", "Additional rights")}</span><span><i>$</i><input data-co-price="rights" type="number" min="0" step="any" aria-label="${tr("Costo total adicional de derechos en pesos", "Total additional rights cost, in pesos")}"></span></label>
               </div>
               <p class="co-invalid" data-co="invalid" role="status"></p>
-              <div class="co-subtotal"><span>Ingreso retenido<b data-co="revenue"></b></span><span>Costo total<b data-co="cost"></b></span></div>
-              <div class="co-profit"><span>Contribución antes de impuestos</span><strong data-co="profit"></strong></div>
-              <div class="co-breakeven"><span>Precio mínimo para cubrir costos</span><b data-co="break-even"></b></div>
-              <button type="button" class="co-reset-price" data-co-action="reset-price">Restablecer supuestos del ejemplo</button>
+              <div class="co-subtotal"><span>${tr("Ingreso retenido", "Retained revenue")}<b data-co="revenue"></b></span><span>${tr("Costo total", "Total cost")}<b data-co="cost"></b></span></div>
+              <div class="co-profit"><span>${tr("Contribución antes de impuestos", "Pre-tax contribution")}</span><strong data-co="profit"></strong></div>
+              <div class="co-breakeven"><span>${tr("Precio mínimo para cubrir costos", "Break-even price")}</span><b data-co="break-even"></b></div>
+              <button type="button" class="co-reset-price" data-co-action="reset-price">${tr("Restablecer supuestos del ejemplo", "Reset example assumptions")}</button>
             </aside>
           </div>
-          <div class="co-explain"><strong>Decisión comercial</strong><span data-co="decision"></span></div>
+          <div class="co-explain"><strong>${tr("Decisión comercial", "Commercial decision")}</strong><span data-co="decision"></span></div>
           <section class="co-fixtures">
-            <div class="co-list-head"><div><div class="eyebrow">Inventario del escenario</div><h2>Partidos del paquete</h2></div><button type="button" data-co-action="csv">Descargar propuesta CSV ↓</button></div>
-            <div class="co-split"><div class="co-table-wrap"><table><thead><tr><th>Activación</th><th>Partido</th><th>Entradas</th></tr></thead><tbody data-co="rows"></tbody></table></div>
+            <div class="co-list-head"><div><div class="eyebrow">${tr("Inventario del escenario", "Scenario inventory")}</div><h2>${tr("Partidos del paquete", "Package fixtures")}</h2></div><button type="button" data-co-action="csv">${tr("Descargar propuesta CSV ↓", "Download proposal CSV ↓")}</button></div>
+            <div class="co-split"><div class="co-table-wrap"><table><thead><tr><th>${tr("Activación", "Activation")}</th><th>${tr("Partido", "Match")}</th><th>${tr("Entradas", "Admissions")}</th></tr></thead><tbody data-co="rows"></tbody></table></div>
             <article class="co-ticket">
-              <div class="co-ticket-head"><span class="eyebrow">Activación seleccionada</span><b data-co="ordinal"></b></div>
+              <div class="co-ticket-head"><span class="eyebrow">${tr("Activación seleccionada", "Selected activation")}</span><b data-co="ordinal"></b></div>
               <h3 data-co="fixture"></h3><p data-co="site"></p>
-              <div class="co-fixture-numbers"><span>Entradas registradas<b data-co="attendance"></b></span><span>Estimación previa<b data-co="forecast"></b></span></div>
-              <a data-co="report" target="_blank" rel="noopener noreferrer">Ver informe arbitral ↗</a>
-              <div class="co-change"><label for="co-replacement">Sustituir esta activación por</label><select id="co-replacement" data-co="replacement"></select>
-                <button type="button" data-co-action="swap">Recalcular con este partido →</button></div>
+              <div class="co-fixture-numbers"><span>${tr("Entradas registradas", "Recorded admissions")}<b data-co="attendance"></b></span><span>${tr("Estimación previa", "Preseason estimate")}<b data-co="forecast"></b></span></div>
+              <a data-co="report" target="_blank" rel="noopener noreferrer">${tr("Ver informe arbitral ↗", "View referee report ↗")}</a>
+              <div class="co-change"><label for="co-replacement">${tr("Sustituir esta activación por", "Replace this activation with")}</label><select id="co-replacement" data-co="replacement"></select>
+                <button type="button" data-co-action="swap">${tr("Recalcular con este partido →", "Recalculate using this fixture →")}</button></div>
               <div class="co-swap-note" data-co="swap-note" aria-live="polite"></div>
             </article></div>
           </section>
-          <details class="co-method"><summary>Método, fuentes y validación comercial</summary>
+          <details class="co-method"><summary>${tr("Método, fuentes y validación comercial", "Method, sources and commercial validation")}</summary>
             <div data-co="method"></div>
-            <p>Las entradas agregadas cuentan asistencias por partido. La misma persona puede asistir varias veces. Para negociar, el operador necesita acreditar derechos por club, aprobar entregables con el patrocinador y presupuestar costos reales. Para evaluar ingresos, registra el importe efectivamente cobrado y la participación contractual. Para evaluar entrega y conversión, registra ubicaciones ejecutadas, códigos canjeados o ventas atribuidas según el contrato.</p>
-            <p>Los importes y el reparto inicial son supuestos de trabajo. La contribución resta costos de activación, costos fijos y derechos adicionales al ingreso retenido por quien opera el paquete. Una mayor asistencia con el mismo precio conserva la contribución económica del escenario.</p>
+            <p>${tr("Las entradas agregadas cuentan asistencias por partido. La misma persona puede asistir varias veces. Para negociar, el operador necesita acreditar derechos por club, aprobar entregables con el patrocinador y presupuestar costos reales. Para evaluar ingresos, registra el importe efectivamente cobrado y la participación contractual. Para evaluar entrega y conversión, registra ubicaciones ejecutadas, códigos canjeados o ventas atribuidas según el contrato.", "Aggregated admissions count attendance by match. One person may attend more than once. Before negotiations, the operator needs confirmed rights for each club, deliverables agreed with the sponsor and actual cost estimates. To measure revenue, record cash collected and the contractual share. For delivery and conversion, record placements delivered, codes redeemed or attributed sales under the contract.")}</p>
+            <p>${tr("Los importes y el reparto inicial son supuestos de trabajo. La contribución resta costos de activación, costos fijos y derechos adicionales al ingreso retenido por quien opera el paquete. Una mayor asistencia con el mismo precio conserva la contribución económica del escenario.", "The starting price and split are illustrative. Contribution deducts activation costs, fixed costs and additional rights from the operator’s retained revenue. At a fixed price, higher attendance leaves the scenario’s financial contribution unchanged.")}</p>
           </details>
         </div>
       </section>`;
@@ -160,7 +162,7 @@
         .slice()
         .reverse()
         .map((s) => option(s.id, s.label))
-        .join("") + option("", "Tres torneos");
+        .join("") + option("", tr("Tres torneos", "Three tournaments"));
     q("slots").innerHTML = numericOptions([2, 3, 4, 5, 6, 7, 8, 9, 10, 12]);
     q("minHosts").innerHTML = numericOptions([1, 2, 3, 4, 5, 6, 7, 8]);
     q("maxPerHost").innerHTML = numericOptions([1, 2, 3, 4, 5, 6]);
@@ -201,7 +203,7 @@
       root.querySelector('[data-co-action="csv"]').disabled = !priceValid;
       q("invalid").textContent = priceValid
         ? ""
-        : "Escribe montos desde cero y una participación entre 0 y 100%.";
+        : tr("Escribe montos desde cero y una participación entre 0 y 100%.", "Enter non-negative amounts and an operator share from 0 to 100%.");
       const values =
         priceValid && basket ? model.finance(basket, inputs) : null;
       q("revenue").textContent = mxn(values?.operatorRevenue);
@@ -213,7 +215,7 @@
       );
       q("break-even").textContent =
         values && values.breakEvenFee === null
-          ? "Sin equilibrio al 0%"
+          ? tr("Sin equilibrio al 0%", "No break-even at 0%")
           : mxn(
               Number.isFinite(values?.breakEvenFee)
                 ? Math.ceil(values.breakEvenFee)
@@ -228,12 +230,12 @@
         ? mxn(Math.ceil(values.breakEvenFee))
         : null;
       q("decision").textContent = minimum
-        ? "A esta participación, el operador necesita cotizar al menos " +
+        ? tr("A esta participación, el operador necesita cotizar al menos ", "At this share, the operator must quote at least ") +
           minimum +
-          " por " +
+          tr(" por ", " for ") +
           n +
-          " activaciones. La FMF solo captaría la parte que establezca el contrato sobre derechos autorizados."
-        : "Para cotizar el paquete, define el precio, los costos y la participación que corresponde al operador.";
+          tr(" activaciones. La FMF solo captaría la parte que establezca el contrato sobre derechos autorizados.", " activations. FMF would receive only the share specified in a contract covering rights it can offer.")
+        : tr("Para cotizar el paquete, define el precio, los costos y la participación que corresponde al operador.", "Set the price, costs and operator share to calculate a package quote.");
     }
     function drawChart() {
       if (!basket || !chart) return;
@@ -300,24 +302,24 @@
             },
             formatter: (arr) => {
               const i = Number(arr[0]?.axisValue);
-              if (!i) return "Antes de la primera activación";
+              if (!i) return tr("Antes de la primera activación", "Before the first activation");
               const g = basket.fixtures[i - 1],
                 r = referenceBasket().fixtures[i - 1];
               return (
-                "<b>Activación " +
+                `<b>${tr("Activación", "Activation")} ` +
                 i +
                 "</b><br>" +
                 esc(title(g)) +
                 ": " +
                 (g.attendance == null
-                  ? "Sin cifra"
-                  : num(g.attendance) + " entradas") +
+                  ? tr("Sin cifra", "No figure")
+                  : num(g.attendance) + tr(" entradas", " admissions")) +
                 "<br>" +
                 esc(referenceLabel()) +
                 " · " +
                 esc(title(r)) +
                 ": " +
-                (r.attendance == null ? "Sin cifra" : num(r.attendance))
+                (r.attendance == null ? tr("Sin cifra", "No figure") : num(r.attendance))
               );
             },
           },
@@ -335,7 +337,7 @@
               fontSize: 10,
               formatter: (n) => {
                 const index = Number(n);
-                if (!index) return "Inicio";
+                if (!index) return tr("Inicio", "Start");
                 const id = basket.fixtures[index - 1].home;
                 const short = window.LIGA_DATA.clubs[id]?.short || id;
                 return q("plot").clientWidth > 450 &&
@@ -352,7 +354,7 @@
             axisLabel: {
               color: "#56695e",
               fontSize: 10,
-              formatter: (v) => (v === 0 ? "0" : num(v / 1000) + " mil"),
+              formatter: (v) => (v === 0 ? "0" : num(v / 1000) + tr(" mil", " k")),
             },
             splitLine: { lineStyle: { type: "dashed", color: "#d3ded1" } },
           },
@@ -371,13 +373,13 @@
         " / " +
         String(basket.fixtures.length).padStart(2, "0");
       q("fixture").textContent = title(g);
-      q("site").textContent = date(g.date) + " · " + g.venue + " · J" + g.round;
+      q("site").textContent = date(g.date) + " · " + g.venue + tr(" · J", " · MD") + g.round;
       q("attendance").textContent =
-        g.attendance == null ? "Sin cifra" : num(g.attendance);
+        g.attendance == null ? tr("Sin cifra", "No figure") : num(g.attendance);
       const projected = plan.forecastMeta?.projections?.[g.id];
       q("forecast").textContent = Number.isFinite(projected)
         ? num(projected)
-        : "Sin historial";
+        : tr("Sin historial", "No history");
       q("report").href = g.report;
       q("report").hidden = !g.report;
       const changes = model.alternatives(plan, basket, selected);
@@ -394,10 +396,10 @@
       q("replacement").innerHTML = alternatives.length
         ? alternatives
             .map((r) =>
-              option(r.id, title(r) + " · J" + r.round + " · " + date(r.date)),
+              option(r.id, title(r) + tr(" · J", " · MD") + r.round + " · " + date(r.date)),
             )
             .join("")
-        : option("", "Sin reemplazo factible");
+        : option("", tr("Sin reemplazo factible", "No eligible replacement"));
       q("replacement").disabled = !alternatives.length;
       root.querySelector('[data-co-action="swap"]').disabled =
         !alternatives.length;
@@ -422,16 +424,20 @@
         );
       q("host-button").textContent =
         (eligibleHosts === null
-          ? "Clubes del escenario"
-          : eligibleHosts.length + " clubes incluidos") + " ▾";
+          ? tr("Clubes del escenario", "Scenario clubs")
+          : eligibleHosts.length + tr(" clubes incluidos", " clubs included")) + " ▾";
       q("empty").hidden = Boolean(basket);
       q("analysis").hidden = !basket;
       if (!basket) {
         q("empty").innerHTML =
-          "<h2>El inventario disponible no cubre este paquete</h2><p>" +
+          `<h2>${tr("El inventario disponible no cubre este paquete", "Available inventory cannot fill this package")}</h2><p>` +
           esc(
-            plan.reason ||
-              "Reduce el mínimo de clubes, aumenta las activaciones o incluye más clubes en el escenario.",
+            ({
+              "Las activaciones, el mínimo de clubes y el máximo por club deben ser enteros positivos.": tr(plan.reason, "Activations, minimum home clubs and maximum per club must be positive integers."),
+              "El mínimo de clubes supera el número de activaciones.": tr(plan.reason, "The club minimum exceeds the number of activations."),
+              "No hay suficientes fechas o clubes elegibles con estos límites.": tr(plan.reason, "These constraints leave too few eligible dates or clubs.")
+            }[plan.reason] || plan.reason) ||
+              tr("Reduce el mínimo de clubes, aumenta las activaciones o incluye más clubes en el escenario.", "Reduce the club minimum, increase activations or include more clubs in the scenario."),
           ) +
           "</p>";
         return;
@@ -439,20 +445,20 @@
       if (!byId(selected)) selected = basket.fixtures[0].id;
       q("caption").textContent =
         policy === "preseason" && !edited
-          ? "Antes del torneo se estimaron " +
+          ? tr("Antes del torneo se estimaron ", "The preseason estimate was ") +
             num(basket.projectedAttendance) +
-            " entradas con " +
+            tr(" entradas con ", " admissions using ") +
             num(plan.forecastMeta.trainingCount) +
-            " partidos previos. Las curvas muestran la entrega registrada."
+            tr(" partidos previos. Las curvas muestran la entrega registrada.", " earlier matches. The curves show recorded delivery.")
           : edited
-            ? "Paquete con sustituciones manuales. Las curvas muestran asistencia registrada por cada activación."
-            : "Selección retrospectiva con la asistencia final conocida. Es el techo observado para estas restricciones.";
+            ? tr("Paquete con sustituciones manuales. Las curvas muestran asistencia registrada por cada activación.", "Package with manual substitutions. The curves show recorded attendance at each activation.")
+            : tr("Selección retrospectiva con la asistencia final conocida. Es el techo observado para estas restricciones.", "Retrospective selection using known final attendance. This is the observed ceiling under these constraints.");
       q("name").textContent = stateLabel();
       q("volume").textContent = amount(basket);
       q("reference").textContent = amount(referenceBasket());
       q("host-count").textContent = num(basket.hostCount);
       let deltaText =
-        "La comparación requiere una cifra publicada en cada partido seleccionado.";
+        tr("La comparación requiere una cifra publicada en cada partido seleccionado.", "The comparison requires a published figure for every selected fixture.");
       if (
         Number.isFinite(basket.totalAttendance) &&
         Number.isFinite(referenceBasket().totalAttendance)
@@ -460,13 +466,13 @@
         const diff = basket.totalAttendance - referenceBasket().totalAttendance;
         deltaText =
           num(Math.abs(diff)) +
-          " entradas " +
-          (diff >= 0 ? "más" : "menos") +
-          " respecto a la política «" +
+          tr(" entradas ", " admissions ") +
+          (diff >= 0 ? tr("más", "more") : tr("menos", "fewer")) +
+          tr(" respecto a la política «", " against the “") +
           referenceLabel() +
-          "», con " +
+          tr("», con ", "” policy, with ") +
           basket.fixtures.length +
-          " activaciones y los mismos costos.";
+          tr(" activaciones y los mismos costos.", " activations and the same costs.");
       }
       q("delta").textContent = deltaText;
       const rows = basket.fixtures.map(
@@ -493,15 +499,15 @@
         esc(tournament(selection.tournament)) +
         " · " +
         num(plan.scopeCount) +
-        " fichas elegibles antes de excluir partidos, con " +
+        tr(" fichas elegibles antes de excluir partidos, con ", " eligible fixtures before exclusions, with ") +
         num(plan.missingAttendance) +
-        " sin asistencia publicada. La simulación usa los cruces del torneo y las fechas en las que se jugaron. Para una cotización real, Comercial necesita el calendario vigente y el inventario autorizado en esa fecha. El paquete por calendario elige la combinación factible más temprana. La referencia «Historial del local» usa la asistencia previa del anfitrión sin ajuste por visitante. Ambos paquetes cumplen el mismo número de activaciones, mínimo de clubes locales y máximo por club. Un partido a puerta cerrada aporta cero entradas. Una cifra ausente deja incompleto el total.</p>" +
+        ` ${tr("sin asistencia publicada. La simulación usa los cruces del torneo y las fechas en las que se jugaron. Para una cotización real, Comercial necesita el calendario vigente y el inventario autorizado en esa fecha. El paquete por calendario elige la combinación factible más temprana. La referencia «Historial del local» usa la asistencia previa del anfitrión sin ajuste por visitante. Ambos paquetes cumplen el mismo número de activaciones, mínimo de clubes locales y máximo por club. Un partido a puerta cerrada aporta cero entradas. Una cifra ausente deja incompleto el total.", "missing attendance. The simulation uses tournament fixtures and the dates they were played. For a live quote, Sales needs the schedule and authorized inventory available at that date. Fixture order selects the earliest feasible combination. Home attendance history uses only the home club’s prior attendance without an away-team adjustment. Both packages have the same number of activations, minimum home clubs and maximum per club. Closed-door matches count as zero. A missing value leaves the total incomplete.")}</p>` +
         (pre
-          ? "<p>El plan de pretemporada usa " +
+          ? `<p>${tr("El plan de pretemporada usa", "The preseason plan uses")} ` +
             num(plan.forecastMeta.trainingCount) +
-            " asistencias de torneos anteriores. Estima entradas por club local y ajusta por visitante con seis partidos de referencia para moderar muestras pequeñas. Luego elige el paquete factible con mayor asistencia estimada. Las decisiones se contrastan contra cifras observadas después del torneo.</p>"
-          : "<p>Este corte reúne el primer torneo del archivo o varias temporadas. La vista retrospectiva utiliza la asistencia publicada y excluye partidos sin cifra.</p>") +
-        "<p>Fichas de fase regular adaptadas de las tablas de jornada. " +
+            ` ${tr("asistencias de torneos anteriores. Estima entradas por club local y ajusta por visitante con seis partidos de referencia para moderar muestras pequeñas. Luego elige el paquete factible con mayor asistencia estimada. Las decisiones se contrastan contra cifras observadas después del torneo.", "attendance observations from earlier tournaments. It estimates admissions by home club and adjusts for the away team, using six reference matches to moderate small samples. It then selects the feasible package with the highest expected attendance. Selections are checked against attendance observed after the tournament.")}</p>`
+          : `<p>${tr("Este corte reúne el primer torneo del archivo o varias temporadas. La vista retrospectiva utiliza la asistencia publicada y excluye partidos sin cifra.", "This selection includes the first tournament in the archive or several seasons together. The retrospective view uses published attendance and excludes fixtures without a figure.")}</p>`) +
+        `<p>${tr("Fichas de fase regular adaptadas de las tablas de jornada.", "Regular-season fixtures adapted from matchday tables.")} ` +
         window.LIGA_HOLDOUT.sources
           .map(
             (s) =>
@@ -512,11 +518,11 @@
               "</a>",
           )
           .join(" · ") +
-        ' · Colaboradores de Wikipedia en español · <a href="' +
+        ` ${tr("· Colaboradores de Wikipedia en español ·", "· Contributors to Spanish Wikipedia ·")} <a href="` +
         esc(window.LIGA_HOLDOUT.license.url) +
         '" target="_blank" rel="noreferrer">' +
         esc(window.LIGA_HOLDOUT.license.name) +
-        "</a>. Cada partido conserva la referencia a su informe arbitral de Liga MX.</p>";
+        tr("</a>. Cada partido conserva la referencia a su informe arbitral de Liga MX.</p>", "</a>. Each match includes a reference to its Liga MX referee report.</p>");
       renderSelected();
       decision();
     }
@@ -542,25 +548,25 @@
       if (!basket || !priceValid) return;
       const f = model.finance(basket, inputs);
       const cols = [
-        "paquete",
-        "politica",
-        "activacion",
+        tr("paquete", "package"),
+        tr("politica", "policy"),
+        tr("activacion", "activation"),
         "id",
-        "torneo",
-        "fecha",
-        "local",
-        "visitante",
-        "estadio",
-        "entradas_registradas",
-        "estimacion_previa",
-        "informe_arbitral",
-        "precio_paquete_MXN",
-        "participacion_operador_pct",
-        "costo_por_activacion_MXN",
-        "costos_fijos_paquete_MXN",
-        "derechos_adicionales_paquete_MXN",
-        "contribucion_paquete_MXN",
-        "precio_equilibrio_paquete_MXN",
+        tr("torneo", "tournament"),
+        tr("fecha", "date"),
+        tr("local", "home"),
+        tr("visitante", "away"),
+        tr("estadio", "stadium"),
+        tr("entradas_registradas", "recorded_admissions"),
+        tr("estimacion_previa", "preseason_estimate"),
+        tr("informe_arbitral", "referee_report"),
+        tr("precio_paquete_MXN", "package_price_MXN"),
+        tr("participacion_operador_pct", "operator_share_pct"),
+        tr("costo_por_activacion_MXN", "cost_per_activation_MXN"),
+        tr("costos_fijos_paquete_MXN", "fixed_package_cost_MXN"),
+        tr("derechos_adicionales_paquete_MXN", "additional_rights_cost_MXN"),
+        tr("contribucion_paquete_MXN", "package_contribution_MXN"),
+        tr("precio_equilibrio_paquete_MXN", "break_even_package_price_MXN"),
       ];
       const records = [];
       for (const [type, b] of [
@@ -591,7 +597,7 @@
           ]);
       }
       window.LigaNav.download(
-        "Indice-MX-patrocinios-" + (selection.tournament || "archivo") + ".csv",
+        tr("Indice-MX-patrocinios-", "Indice-MX-sponsorship-") + (selection.tournament || tr("archivo", "archive")) + ".csv",
         "\ufeff" +
           [cols, ...records]
             .map((r) => r.map(csvEscape).join(","))
@@ -672,16 +678,16 @@
           edited = true;
           render();
           q("swap-note").textContent =
-            "Se sustituyó " +
+            tr("Se sustituyó ", "Replaced ") +
             title(original) +
             (change === null
-              ? ". Falta una cifra para medir el cambio de entrega."
-              : ". El paquete registró " +
+              ? tr(". Falta una cifra para medir el cambio de entrega.", ". A missing figure prevents measurement of the change in delivery.")
+              : tr(". El paquete registró ", ". The package delivered ") +
                 num(Math.abs(change)) +
-                " entradas " +
-                (change >= 0 ? "más" : "menos") +
-                " con la sustitución.") +
-            " Mismo costo de activación.";
+                tr(" entradas ", " admissions ") +
+                (change >= 0 ? tr("más", "more") : tr("menos", "fewer")) +
+                tr(" con la sustitución.", " after substitution.")) +
+            tr(" Mismo costo de activación.", " Same activation cost.");
           break;
         }
       }
@@ -695,7 +701,7 @@
       }
       if (key === "tour") {
         selection.tournament = e.target.value;
-        eligibleHosts = null;
+        eligibleHosts = previous?.eligibleHosts || null;
         rebuild("preseason");
       }
       if (["slots", "minHosts", "maxPerHost"].includes(key)) {
@@ -715,8 +721,24 @@
     root.addEventListener("change", onChange);
     root.addEventListener("input", onInput);
     resetInputs();
+    if (previous) {
+      for (const field of root.querySelectorAll("[data-co-price]")) {
+        field.value = previous.fields[field.dataset.coPrice];
+        inputs[field.dataset.coPrice] = field.valueAsNumber;
+      }
+    }
     chart = window.echarts.init(q("plot"));
-    rebuild("preseason");
+    rebuild(previous?.policy || "preseason");
+    if (previous?.basket) {
+      basket = previous.basket;
+      selected = previous.selected;
+      edited = previous.edited;
+      render();
+    }
+    root.demoScenario = () => ({
+      selection, eligibleHosts, comparison, policy, basket, selected, edited,
+      fields:Object.fromEntries([...root.querySelectorAll("[data-co-price]")].map(f => [f.dataset.coPrice, f.value]))
+    });
     chart.on("click", (evt) => {
       if (evt.componentType !== "series" || !basket) return;
       const index = Number(evt.dataIndex) - 1;
@@ -739,33 +761,33 @@
         g = byId(selected);
       return {
         title:
-          "Patrocinios · " +
+          tr("Patrocinios · ", "Sponsorship · ") +
           tournament(selection.tournament) +
           " · " +
           stateLabel(),
         observation:
           basket.fixtures.length +
-          " activaciones · " +
+          tr(" activaciones · ", " activations · ") +
           basket.hostCount +
-          " clubes locales · " +
+          tr(" clubes locales · ", " home clubs · ") +
           amount(basket) +
-          " entradas registradas frente a " +
+          tr(" entradas registradas frente a ", " recorded admissions versus ") +
           amount(referenceBasket()) +
-          " de «" +
+          tr(" de «", " for “") +
           referenceLabel() +
-          "». Precio supuesto " +
+          tr("». Precio supuesto ", "”. Assumed price ") +
           mxn(f.fee) +
-          "; participación del operador " +
+          tr("; participación del operador ", "; operator share ") +
           decimal.format(inputs.sharePct) +
-          "%; ingreso retenido " +
+          tr("%; ingreso retenido ", "%; retained revenue ") +
           mxn(f.operatorRevenue) +
-          "; costos " +
+          tr("; costos ", "; costs ") +
           mxn(f.totalCost) +
-          "; contribución modelada " +
+          tr("; contribución modelada ", "; modeled contribution ") +
           mxn(f.contribution) +
           ".",
         method:
-          "Entrega contrastada con asistencia histórica bajo restricciones de inventario. Reparto, costos y derechos sujetos a contrato. Entradas acumuladas pueden incluir visitas repetidas.",
+          tr("Entrega contrastada con asistencia histórica bajo restricciones de inventario. Reparto, costos y derechos sujetos a contrato. Entradas acumuladas pueden incluir visitas repetidas.", "Delivery checked against historical attendance under inventory constraints. Shares, costs and rights depend on the contract. Aggregate attendance can include repeat visits."),
         url: g?.report || window.LIGA_HOLDOUT.sources[0].url,
       };
     };
@@ -780,6 +802,5 @@
       delete root.ligaEvidence;
     };
   }
-  window.LigaModules = window.LigaModules || {};
-  window.LigaModules.commercial = mount;
-})();
+  return mount;
+});

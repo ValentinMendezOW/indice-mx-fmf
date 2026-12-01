@@ -7,7 +7,7 @@ def main():
     html=(ROOT/'liga.html').read_text()
     html=re.sub(r'<link rel="stylesheet" href="([^"]+)">',inline_style,html)
     html=re.sub(r'<script src="([^"]+)"></script>',inline_script,html)
-    for pdf_name in ("Diagnostico-IA-FMF.pdf", "Capacidades-y-retorno-FMF.pdf"):
+    for pdf_name in ("Diagnostico-IA-FMF.pdf", "Capacidades-y-retorno-FMF.pdf", "FMF-AI-Assessment.pdf", "FMF-Capabilities-and-Value.pdf"):
         pdf_path = Path("output/pdf") / pdf_name
         html = html.replace(f'href="{pdf_path}"', f'href="{uri(ROOT / pdf_path)}"')
     html = html.replace('href="assets/indice-mx.svg"', f'href="{uri(ROOT / "assets/indice-mx.svg")}"')

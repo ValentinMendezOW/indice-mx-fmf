@@ -1,10 +1,11 @@
-(() => {
+window.LigaModules ||= {};
+window.LigaModules.race = window.IndiceDemoRenderer(function (tr) {
   "use strict";
 
   const reclasificacion = {
     direct: 4,
     last: 12,
-    middle: "Reclasificación",
+    middle: tr("Reclasificación", "Qualifying playoff"),
     url: "https://fmf.mx/docs/reglamentos/75.pdf#page=11",
   };
   const playIn23 = {
@@ -60,7 +61,7 @@
   const sign = (n) => (n > 0 ? "+" + n : String(n));
   const date = (d) =>
     new Date(d.slice(0, 10) + "T12:00:00Z")
-      .toLocaleDateString("es-MX", {
+      .toLocaleDateString(tr("es-MX", "en-US"), {
         day: "numeric",
         month: "short",
         timeZone: "UTC",
@@ -69,11 +70,11 @@
   const status = (rank, rules) =>
     rules
       ? rank <= rules.direct
-        ? "Directo"
+        ? tr("Directo", "Direct qualification")
         : rank <= rules.last
           ? rules.middle
-          : "Fuera"
-      : "Puesto " + rank;
+          : tr("Fuera", "Out")
+      : tr("Puesto ", "Rank ") + rank;
 
   function rankTable(stats, awayRounds) {
     const rows = [...stats.values()].map((row) => ({
@@ -290,7 +291,7 @@
     return d;
   }
 
-  function mount(root) {
+  function mount(root, _arg, previous) {
     const data = window.LIGA_EXPLORER || window.LIGA_DATA;
     const tournamentSource = () =>
       data.sourceByTournament?.[comp.id] || data.source;
@@ -301,7 +302,7 @@
     const px = (round, last) =>
       plot.l + ((round - 1) / (last - 1)) * (plot.r - plot.l);
     if (!data?.matches?.length) {
-      root.innerHTML = "<p>No se cargó el archivo de partidos.</p>";
+      root.innerHTML = `<p>${tr("No se cargó el archivo de partidos.", "Match archive unavailable.")}</p>`;
       return () => {};
     }
     const listed = data.tournaments
@@ -462,10 +463,10 @@
             ? clubName(important.id) +
                 " · " +
                 important.from +
-                ".º → " +
+                tr(".º → ", " → ") +
                 important.to +
-                ".º"
-            : "Sin cambio de puesto",
+                tr(".º", "")
+            : tr("Sin cambio de puesto", "Rank unchanged"),
         ) +
         "</small></span><em>" +
         c.score.join("–") +
@@ -668,9 +669,9 @@
           escape(clubName(row.id)) +
           ", " +
           row.rank +
-          ".º, " +
+          tr(".º, ", ", ") +
           row.pts +
-          ' puntos</title><rect x="' +
+          ` ${tr("puntos", "points")}</title><rect x="` +
           (labelX - 2) +
           '" y="' +
           (y - 8) +
@@ -755,7 +756,7 @@
       const tags = comp.rules
         ? '<span class="lr-zone"><i></i>1–' +
           comp.rules.direct +
-          " directo</span>" +
+          ` ${tr("directo", "direct")}</span>` +
           (comp.rules.middle
             ? '<span class="lr-zone lr-zone-play"><i></i>' +
               (comp.rules.direct + 1) +
@@ -765,7 +766,7 @@
               comp.rules.middle.toLowerCase() +
               "</span>"
             : "")
-        : "<span>Posición por resultados</span>";
+        : `<span>${tr("Posición por resultados", "Standings by result")}</span>`;
       const clubTags = compareClubs()
         .map(
           (id) =>
@@ -784,26 +785,26 @@
       if (front && back && front.pts === back.pts) {
         const criterion =
           front.gd !== back.gd
-            ? "diferencia de goles"
+            ? tr("diferencia de goles", "goal difference")
             : front.gf !== back.gf
-              ? "goles a favor"
+              ? tr("goles a favor", "goals scored")
               : front.awayRankGF !== back.awayRankGF
-                ? "goles de visita"
+                ? tr("goles de visita", "away goals")
                 : null;
         explanation = criterion
           ? "<p>" +
             escape(displayName(front.id)) +
-            " queda arriba por " +
+            tr(" queda arriba por ", " ranks higher on ") +
             criterion +
             ".</p>"
-          : "<p>Igualdad en los cuatro criterios del modelo.</p>";
+          : `<p>${tr("Igualdad en los cuatro criterios del modelo.", "Tied on all four model criteria.")}</p>`;
       }
       const duel =
         '<div class="lr-duel"><h4>' +
-        (explanation ? "El desempate" : "Comparación") +
-        " <small>J" +
+        (explanation ? tr("El desempate", "Tiebreaker") : tr("Comparación", "Comparison")) +
+        ` <small>${tr("J", "MD")}` +
         round +
-        "</small></h4><table><thead><tr><th>Club</th><th>Pts</th><th>Dif.</th><th>GF</th></tr></thead><tbody>" +
+        `</small></h4><table><thead><tr><th>Club</th><th>Pts</th><th>${tr("Dif.", "GD")}</th><th>GF</th></tr></thead><tbody>` +
         compare
           .map(
             (r) =>
@@ -828,31 +829,31 @@
         testFall = nextCase?.shifts.find((s) => s.to > s.from);
       const impactExample =
         nextCase && testRise && testFall
-          ? '<div class="lr-whatif"><p>Con el <b>' +
+          ? `<div class="lr-whatif"><p>${tr("Con el", "With a")} <b>` +
             nextCase.score.join("–") +
-            "</b> en " +
+            `</b> ${tr("en", "in")} ` +
             escape(displayName(nextCase.game.home)) +
             "–" +
             escape(displayName(nextCase.game.away)) +
             ", " +
             escape(displayName(testRise.id)) +
-            " pasa a <b>" +
+            ` ${tr("pasa a", "moves to")} <b>` +
             status(testRise.to, comp.rules).toLowerCase() +
-            "</b> y " +
+            `</b> ${tr("y", "and")} ` +
             escape(displayName(testFall.id)) +
-            " queda " +
-            (status(testFall.to, comp.rules) === "Fuera"
-              ? "fuera."
-              : "en " + status(testFall.to, comp.rules).toLowerCase() + ".") +
+            tr(" queda ", " finishes ") +
+            (status(testFall.to, comp.rules) === tr("Fuera", "Out")
+              ? tr("fuera.", "outside.")
+              : tr("en ", "in ") + status(testFall.to, comp.rules).toLowerCase() + ".") +
             '</p><button type="button" data-case="' +
             cases.indexOf(nextCase) +
-            '">Probar el ' +
+            `">${tr("Probar el", "Try the")} ` +
             nextCase.score.join("–") +
             ' <span aria-hidden="true">→</span></button></div>'
           : "";
       const markup =
         '<section class="lr-module">' +
-        '<div class="lr-filters"><label>Torneo <select data-select="tourney">' +
+        `<div class="lr-filters"><label>${tr("Torneo", "Tournament")} <select data-select="tourney">` +
         listed
           .map(
             (s) =>
@@ -865,10 +866,10 @@
               "</option>",
           )
           .join("") +
-        '</select></label><label>Seguir club <select data-select="focus">' +
+        `</select></label><label>${tr("Seguir club", "Track a club")} <select data-select="focus">` +
         comp.teams
           .slice()
-          .sort((a, b) => clubName(a).localeCompare(clubName(b), "es"))
+          .sort((a, b) => clubName(a).localeCompare(clubName(b), tr("es", "en")))
           .map(
             (id) =>
               '<option value="' +
@@ -880,12 +881,12 @@
               "</option>",
           )
           .join("") +
-        '</select></label><label>Comparar con <select data-select="compare"><option value="" ' +
+        `</select></label><label>${tr("Comparar con", "Compare with")} <select data-select="compare"><option value="" ` +
         (!comparison ? "selected" : "") +
-        ">Automático</option>" +
+        `>${tr("Automático", "Automatic")}</option>` +
         comp.teams
           .filter((id) => id !== focus)
-          .sort((a, b) => clubName(a).localeCompare(clubName(b), "es"))
+          .sort((a, b) => clubName(a).localeCompare(clubName(b), tr("es", "en")))
           .map(
             (id) =>
               '<option value="' +
@@ -899,11 +900,11 @@
           .join("") +
         '</select></label><span class="lr-metadata">' +
         comp.games.length +
-        " partidos de fase regular</span></div>" +
-        '<div class="lr-main"><div class="lr-figure"><div class="lr-fig-head"><div><h2>Posición por jornada</h2><div class="lr-key">' +
+        ` ${tr("partidos de fase regular", "regular-season matches")}</span></div>` +
+        `<div class="lr-main"><div class="lr-figure"><div class="lr-fig-head"><div><h2>${tr("Posición por jornada", "Rank by matchday")}</h2><div class="lr-key">` +
         tags +
         (alternate
-          ? '<span class="lr-zone lr-zone-sim"><i></i>Escenario</span>'
+          ? `<span class="lr-zone lr-zone-sim"><i></i>${tr("Escenario", "Scenario")}</span>`
           : "") +
         '</div></div><div class="lr-spot"><span style="--club:' +
         clubColor(focus) +
@@ -911,14 +912,14 @@
         escape(clubShort(focus)) +
         "</span><b>" +
         row.rank +
-        ".º</b><small>" +
+        tr(".º</b><small>", "</b><small>") +
         row.pts +
         " pts" +
         (shift
           ? ", " +
             sign(shift) +
             " " +
-            (Math.abs(shift) === 1 ? "puesto" : "puestos")
+            (Math.abs(shift) === 1 ? tr("puesto", "place") : tr("puestos", "places"))
           : "") +
         "</small></div></div>" +
         '<div class="lr-chart-legend">' +
@@ -927,14 +928,14 @@
         plot.w +
         " " +
         plot.h +
-        '" aria-label="Posición de los clubes por jornada, de primero a último" role="group">' +
+        `" aria-label="${tr("Posición de los clubes por jornada, de primero a último", "Club positions by matchday, from first to last")}" role="group">` +
         chart() +
         '</svg><div class="lr-tooltip" hidden></div></div>' +
         '<div class="lr-transport"><button type="button" data-play aria-label="' +
-        (playTimer ? "Pausar recorrido" : "Reproducir jornadas") +
+        (playTimer ? tr("Pausar recorrido", "Pause playback") : tr("Reproducir jornadas", "Play matchdays")) +
         '">' +
         (playTimer ? "Ⅱ" : "▶") +
-        '</button><div class="lr-round"><b>J' +
+        `</button><div class="lr-round"><b>${tr("J", "MD")}` +
         round +
         "</b><span> / " +
         comp.rounds +
@@ -942,23 +943,23 @@
         comp.rounds +
         '" value="' +
         round +
-        '" aria-label="Jornada de análisis" style="--progress:' +
+        tr("\" aria-label=\"Jornada de análisis\" style=\"--progress:", "\" aria-label=\"Analysis matchday\" style=\"--progress:") +
         (100 * (round - 1)) / (comp.rounds - 1) +
-        '%"><button type="button" class="lr-next" data-step="-1" aria-label="Jornada anterior" ' +
+        `%"><button type="button" class="lr-next" data-step="-1" aria-label="${tr("Jornada anterior", "Previous matchday")}" ` +
         (round === 1 ? "disabled" : "") +
-        '>‹</button><button type="button" class="lr-next" data-step="1" aria-label="Jornada siguiente" ' +
+        `>‹</button><button type="button" class="lr-next" data-step="1" aria-label="${tr("Jornada siguiente", "Next matchday")}" ` +
         (round === comp.rounds ? "disabled" : "") +
         ">›</button></div></div>" +
-        '<aside class="lr-scenario"><header><h3>Cambiar un marcador</h3><p>Recalcula la tabla conservando los demás resultados.</p></header>' +
-        '<label class="lr-matchpick">Partido <select data-select="match">' +
+        `<aside class="lr-scenario"><header><h3>${tr("Cambiar un marcador", "Change a score")}</h3><p>${tr("Recalcula la tabla conservando los demás resultados.", "Recalculate the standings while keeping every other result fixed.")}</p></header>` +
+        `<label class="lr-matchpick">${tr("Partido", "Match")} <select data-select="match">` +
         available +
         "</select></label>" +
-        '<div class="lr-matchdate">J' +
+        `<div class="lr-matchdate">${tr("J", "MD")}` +
         normalizedRound(chosen) +
         " · " +
         date(chosen.date) +
         " <span>" +
-        (!alternate ? "Registrado" : "Simulado") +
+        (!alternate ? tr("Registrado", "Recorded") : tr("Simulado", "Simulated")) +
         "</span></div>" +
         '<div class="lr-score">' +
         [chosen.home, chosen.away]
@@ -972,13 +973,13 @@
               score[side] +
               '</b><div class="lr-goals"><button type="button" data-goal="' +
               side +
-              ',-1" aria-label="Quitar un gol a ' +
+              ',-1" aria-label="' + tr("Quitar un gol a ", "Subtract one goal from ") +
               escape(clubName(id)) +
               '" ' +
               (score[side] === 0 ? "disabled" : "") +
               '>−</button><button type="button" data-goal="' +
               side +
-              ',1" aria-label="Añadir un gol a ' +
+              ',1" aria-label="' + tr("Añadir un gol a ", "Add one goal to ") +
               escape(clubName(id)) +
               '" ' +
               (score[side] === 20 ? "disabled" : "") +
@@ -987,19 +988,19 @@
           .join("<i>–</i>") +
         "</div>" +
         (alternate
-          ? '<div class="lr-observed">Registrado <b>' +
+          ? `<div class="lr-observed">${tr("Registrado", "Recorded")} <b>` +
             chosen.gh +
             "–" +
             chosen.ga +
-            '</b><button type="button" data-reset>Restablecer</button></div>'
-          : '<div class="lr-observed">Marcador registrado <b>' +
+            `</b><button type="button" data-reset>${tr("Restablecer", "Reset")}</button></div>`
+          : `<div class="lr-observed">${tr("Marcador registrado", "Recorded score")} <b>` +
             chosen.gh +
             "–" +
             chosen.ga +
             "</b></div>") +
         '<div class="lr-impact">' +
         (alternate
-          ? "<h4>Impacto en la J" +
+          ? `<h4>${tr("Impacto en la J", "Impact on matchday")}` +
             round +
             "</h4>" +
             (cuts.length
@@ -1018,28 +1019,28 @@
               : d.length
                 ? "<p>" +
                   d.length +
-                  " clubes cambian de posición." +
+                  tr(" clubes cambian de posición.", " clubs change position.") +
                   (comp.rules
-                    ? " Se mantienen los grupos de clasificación."
+                    ? tr(" Se mantienen los grupos de clasificación.", " Qualification groups stay the same.")
                     : "") +
                   "</p>"
                 : round < normalizedRound(chosen)
-                  ? "<p>Este marcador se modifica en la J" +
+                  ? `<p>${tr("Este marcador se modifica en la J", "This score changes on matchday")}` +
                     normalizedRound(chosen) +
                     ".</p>"
-                  : "<p>Se conserva el orden de la tabla.</p>")
+                  : `<p>${tr("Se conserva el orden de la tabla.", "The standings stay in the same order.")}</p>`)
           : "<h4>" +
             (comp.rules
               ? near.length
               : cases.filter((c) => c.changes.length).length) +
-            " de " +
+            tr(" de ", " of ") +
             cases.length +
-            " pruebas " +
-            (comp.rules ? "mueven el corte" : "cambian puestos") +
+            tr(" pruebas ", " tests ") +
+            (comp.rules ? tr("mueven el corte", "shift the cutoff") : tr("cambian puestos", "change positions")) +
             "</h4><p>" +
             (comp.rules
-              ? "Añade un gol a cada lado de los partidos de esta jornada, uno por vez."
-              : "En este torneo se muestran movimientos de posición sin umbral reglamentario.") +
+              ? tr("Añade un gol a cada lado de los partidos de esta jornada, uno por vez.", "Add one goal to each team in this matchday’s fixtures, one team at a time.")
+              : tr("En este torneo se muestran movimientos de posición sin umbral reglamentario.", "This tournament shows changes in rank without a regulatory cutoff.")) +
             "</p>" +
             impactExample) +
         "</div>" +
@@ -1048,9 +1049,9 @@
         (selectedCases.length
           ? '<div class="lr-examples"><h4>' +
             (near.length
-              ? "Goles que cambian la zona"
-              : "Marcadores sensibles") +
-            " <small>J" +
+              ? tr("Goles que cambian la zona", "Goals that change qualification")
+              : tr("Marcadores sensibles", "Sensitive scorelines")) +
+            ` <small>${tr("J", "MD")}` +
             round +
             "</small></h4><div>" +
             selectedCases.map((c) => caseMarkup(c, cases.indexOf(c))).join("") +
@@ -1058,30 +1059,30 @@
           : "") +
         duel +
         "</div>" +
-        '<details class="lr-method"><summary>Ver tabla, datos y criterios</summary><p>Reconstrucción deportiva por número de jornada, incluidos partidos reprogramados en su jornada asignada. Se ordena por puntos, diferencia de goles, goles a favor y goles de visita. Un asterisco señala igualdad en los cuatro criterios, resuelta por clave alfabética del club en esta vista. Los fallos administrativos, los criterios de desempate posteriores y las condiciones de elegibilidad requieren verificación oficial. ' +
+        `<details class="lr-method"><summary>${tr("Ver tabla, datos y criterios", "View standings, data and criteria")}</summary><p>${tr("Reconstrucción deportiva por número de jornada, incluidos partidos reprogramados en su jornada asignada. Se ordena por puntos, diferencia de goles, goles a favor y goles de visita. Un asterisco señala igualdad en los cuatro criterios, resuelta por clave alfabética del club en esta vista. Los fallos administrativos, los criterios de desempate posteriores y las condiciones de elegibilidad requieren verificación oficial.", "The model reconstructs sporting results by matchday, including rescheduled matches in their original round. Teams are ordered by points, goal difference, goals scored and away goals. An asterisk indicates a tie on all four criteria; this view orders those teams alphabetically by club ID. Administrative decisions, additional tiebreakers and eligibility require official confirmation.")} ` +
         (comp.rules
-          ? "Las franjas siguen el reglamento de competencia de la temporada."
-          : "La vista histórica usa una tabla general. Los formatos de clasificación variaron por temporada.") +
+          ? tr("Las franjas siguen el reglamento de competencia de la temporada.", "The qualification bands follow that season’s competition rules.")
+          : tr("La vista histórica usa una tabla general. Los formatos de clasificación variaron por temporada.", "Historical tournaments use an overall table. Qualification formats varied by season.")) +
         (comp.rules?.equalAway
-          ? " En el Apertura 2026, los goles de visita de clubes empatados se comparan hasta la última jornada con el mismo número de visitas (artículo 25)."
+          ? tr(" En el Apertura 2026, los goles de visita de clubes empatados se comparan hasta la última jornada con el mismo número de visitas (artículo 25).", " For Apertura 2026, tied clubs’ away goals are compared through the last round in which they had played the same number of away matches (Article 25).")
           : "") +
         (comp.id === "C2019"
-          ? " En el Clausura 2019, el total deportivo de Veracruz se muestra antes de la sanción administrativa."
+          ? tr(" En el Clausura 2019, el total deportivo de Veracruz se muestra antes de la sanción administrativa.", " Clausura 2019 shows Veracruz’s points before the administrative sanction.")
           : "") +
         '</p><p><a href="' +
         escape(tournamentSource().url) +
-        '" target="_blank" rel="noopener">Partidos · ' +
-        escape(tournamentSource().name) +
+        `" target="_blank" rel="noopener">${tr("Partidos ·", "Matches ·")} ` +
+        escape(tournamentSource().name.replace("Colaboradores de Wikipedia en español", tr("Colaboradores de Wikipedia en español", "Contributors to Spanish Wikipedia"))) +
         "</a>" +
         (comp.rules
           ? ' · <a href="' +
             escape(comp.rules.url) +
-            '" target="_blank" rel="noopener">Reglamento de competencia</a>'
+            `" target="_blank" rel="noopener">${tr("Reglamento de competencia", "Competition rules")}</a>`
           : "") +
         (comp.id === "C2025"
-          ? ' · <a href="https://www.chivasdecorazon.com.mx/es/estadisticas/tabla_general/Clausura-2025" target="_blank" rel="noopener">Tabla final publicada por Guadalajara</a> · <a href="https://pumas.mx/noticias/3020/pumas-disputar%C3%A1-el-play-in-del-cl25" target="_blank" rel="noopener">Desempate documentado por Pumas</a>'
+          ? ` · <a href="https://www.chivasdecorazon.com.mx/es/estadisticas/tabla_general/Clausura-2025" target="_blank" rel="noopener">${tr("Tabla final publicada por Guadalajara", "Final standings published by Guadalajara")}</a> · <a href="https://pumas.mx/noticias/3020/pumas-disputar%C3%A1-el-play-in-del-cl25" target="_blank" rel="noopener">${tr("Desempate documentado por Pumas", "Tiebreak documented by Pumas")}</a>`
           : "") +
-        '</p><div class="lr-tabwrap"><table><thead><tr><th>Lugar</th><th>Club</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>Dif.</th><th>Pts.</th></tr></thead><tbody>' +
+        `</p><div class="lr-tabwrap"><table><thead><tr><th>${tr("Lugar", "Rank")}</th><th>Club</th><th>${tr("PJ", "MP")}</th><th>${tr("G", "W")}</th><th>${tr("E", "D")}</th><th>${tr("P", "L")}</th><th>GF</th><th>${tr("GC", "GA")}</th><th>${tr("Dif.", "GD")}</th><th>Pts.</th></tr></thead><tbody>` +
         t.rows
           .map(
             (r) =>
@@ -1255,11 +1256,11 @@
         escape(clubName(at.id)) +
         " · " +
         row.rank +
-        ".º</strong><span>J" +
+        `${tr('.º','')}</strong><span>${tr("J", "MD")}` +
         at.j +
         " · " +
         row.pts +
-        " puntos</span>" +
+        ` ${tr("puntos", "points")}</span>` +
         (game
           ? "<small>" +
             escape(clubShort(game.home)) +
@@ -1410,7 +1411,18 @@
       if (mark) mark.style.display = "none";
       hover = null;
     }
-    pickTourney(listed.find((t) => t.id === "C2025")?.id || listed[0].id);
+    pickTourney(previous?.tour || listed.find((t) => t.id === "C2025")?.id || listed[0].id);
+    if (previous) {
+      round = previous.round;
+      focus = previous.focus;
+      comparison = previous.comparison;
+      chosen = comp.games.find(game => game.id === previous.match) || chosen;
+      score = previous.score;
+      alternate = score[0] === chosen.gh && score[1] === chosen.ga ? null :
+        timeline(comp.teams, comp.byRound, comp.rules, {matchId:chosen.id, score});
+      scan();
+    }
+    root.demoScenario = () => ({tour:comp.id, round, focus, comparison, match:chosen.id, score:[...score]});
     root.addEventListener("click", onClick);
     root.addEventListener("input", onInput);
     root.addEventListener("change", onChange);
@@ -1428,26 +1440,26 @@
     observer.observe(root);
     root.ligaEvidence = () => ({
       title:
-        "Carrera a la liguilla · " +
+        tr("Carrera a la liguilla · ", "Playoff race · ") +
         (data.tournaments.find((t) => t.id === comp.id)?.label || comp.id) +
-        " · J" +
+        tr(" · J", " · MD") +
         round,
       observation:
         clubName(focus) +
-        " ocupa el lugar " +
+        tr(" ocupa el lugar ", " ranks ") +
         table().by.get(focus).rank +
-        " con " +
+        tr(" con ", " with ") +
         table().by.get(focus).pts +
-        " puntos. " +
+        tr(" puntos. ", " points. ") +
         (historical()
-          ? "Reconstrucción del torneo observado."
-          : "Al sustituir " +
+          ? tr("Reconstrucción del torneo observado.", "Reconstructed standings from recorded results.")
+          : tr("Al sustituir ", "Replacing ") +
             chosen.gh +
             "–" +
             chosen.ga +
-            " por " +
+            tr(" por ", " with ") +
             score.join("–") +
-            " en " +
+            tr(" en ", " in ") +
             clubName(chosen.home) +
             " vs. " +
             clubName(chosen.away) +
@@ -1455,12 +1467,12 @@
             (comp.rules
               ? moves(comp.base[round], table(), comp.rules).filter(
                   (s) => s.category,
-                ).length + " clubes cambian de zona"
+                ).length + tr(" clubes cambian de zona", " clubs change qualification group")
               : moves(comp.base[round], table(), false).length +
-                " clubes cambian de posición") +
-            " en este corte."),
+                tr(" clubes cambian de posición", " clubs change position")) +
+            tr(" en este corte.", " at this cutoff.")),
       method:
-        "Tabla reconstruida por jornada y marcador. Puntos, diferencia, goles a favor, goles de visita. El ejercicio conserva los demás partidos.",
+        tr("Tabla reconstruida por jornada y marcador. Puntos, diferencia, goles a favor, goles de visita. El ejercicio conserva los demás partidos.", "Standings rebuilt by matchday and scoreline using points, goal difference, goals scored and away goals. Every other fixture is held fixed."),
       url: tournamentSource().url,
     });
     return () => {
@@ -1475,6 +1487,5 @@
       delete root.ligaEvidence;
     };
   }
-  window.LigaModules = window.LigaModules || {};
-  window.LigaModules.race = mount;
-})();
+  return mount;
+});

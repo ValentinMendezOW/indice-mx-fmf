@@ -1,5 +1,38 @@
 window.FMF_MEXICO_CASES = [
   {
+    "id": "mx-el-camino",
+    "country": "México",
+    "actor": "FMF · Selecciones Nacionales Menores · visores de El Camino",
+    "title": "Visorías nacionales de El Camino",
+    "category": "Desarrollo de talento",
+    "stage": 3,
+    "when": "Noviembre de 2026",
+    "finding": "El 19 de noviembre, la FMF informó que El Camino había realizado visorías en 16 de las 32 entidades del país. Visores de Selecciones Nacionales observaron a futbolistas sub-14 y sub-15 de ambas ramas. El programa identifica y da seguimiento a jóvenes con proyección hacia clubes profesionales y selecciones menores. Al 1 de diciembre, el calendario del programa mostraba 21 visitas concluidas en 20 entidades distintas; dos corresponden al Estado de México.",
+    "boundary": "La actividad de visoría y el mandato de seguimiento están documentados. La publicación deja abiertos el uso de IA, la cobertura individual, la frecuencia de segundas observaciones y el efecto en las convocatorias.",
+    "request": "Solicitar a Selecciones Menores el calendario por entidad y rama, conteos agregados de primeras y segundas observaciones y la definición de seguimiento. Verificar qué registros están autorizados antes de iniciar el piloto.",
+    "kpi": "Participantes con una segunda observación en el plazo acordado / participantes elegibles para seguimiento. Comparar por región, rama y categoría. La decisión deportiva corresponde a los visores.",
+    "sources": [
+      {
+        "publisher": "FMF",
+        "title": "Las visorías El Camino llegan a más estados en busca de talento",
+        "date": "19 nov 2026",
+        "url": "https://fmf.mx/noticia/las-visorias-el-camino-de-la-fmf-llegan-a-mas-estados-en-busca-de-talento_2311"
+      },
+      {
+        "publisher": "FMF",
+        "title": "Conclusión de la Supercopa Femenil 2026",
+        "date": "Julio de 2026",
+        "url": "https://fmf.mx/noticia/concluye-con-gran-exito-la-supercopa-2026-femenil-en-la-casa-del-futbol_2289"
+      },
+      {
+        "publisher": "FMF · El Camino",
+        "title": "Calendario nacional de visorías",
+        "date": "Consulta 1 dic 2026",
+        "url": "https://elcamino.fmf.mx/"
+      }
+    ]
+  },
+  {
     "id": "mx-sportian",
     "country": "México",
     "actor": "CITEC de la FMF · Sportian · clubes",
@@ -12,8 +45,18 @@ window.FMF_MEXICO_CASES = [
     "request": "Pedir al CITEC y a tres clubes, uno de cada liga, los registros de uso y un informe de partido revisado por el cuerpo técnico.",
     "kpi": "Clubes que entregaron al menos un informe revisado en los últimos 30 días / 51 clubes con acceso. Desglosar por liga.",
     "sources": [
-      {"publisher":"Sportian","title":"Mexican Football Federation adopts Sportian Performance","date":"2 sep 2026","url":"https://www.sportian.com/news/mexican-football-federation-liga-mx-sportian-performance-ai-tech-tactics-sports"},
-      {"publisher":"FMF","title":"Nueva etapa del Centro de Innovación Tecnológica","date":"26 ago 2026","url":"https://fmf.mx/noticia/nueva-etapa-del-centro-de-innovacion-tecnologica_2294"}
+      {
+        "publisher": "Sportian",
+        "title": "Mexican Football Federation adopts Sportian Performance",
+        "date": "2 sep 2026",
+        "url": "https://www.sportian.com/news/mexican-football-federation-liga-mx-sportian-performance-ai-tech-tactics-sports"
+      },
+      {
+        "publisher": "FMF",
+        "title": "Nueva etapa del Centro de Innovación Tecnológica",
+        "date": "26 ago 2026",
+        "url": "https://fmf.mx/noticia/nueva-etapa-del-centro-de-innovacion-tecnologica_2294"
+      }
     ]
   },
   {
@@ -29,8 +72,18 @@ window.FMF_MEXICO_CASES = [
     "request": "Cruzar el calendario con los archivos de cuatro jornadas. Seguir una sesión desde la captura hasta el clip que recibe el entrenador.",
     "kpi": "Partidos con video completo disponible antes de la revisión técnica / partidos programados. Medir también minutos hasta localizar una jugada.",
     "sources": [
-      {"publisher":"Spiideo","title":"The road to the 2026 World Cup: Mexico’s innovative approach to video","date":"18 oct 2023","url":"https://www.spiideo.com/cases/mexicos-innovative-approach-to-video-with-seeuplay/"},
-      {"publisher":"FMF","title":"Primer taller de proveedores estratégicos del CITEC","date":"4 sep 2025","url":"https://fmf.mx/noticia/citec-de-la-fmf-impulsa-la-innovacion-tecnologica-en-el-futbol-mexicano-con-el-primer-taller-de-proveedores-estrategicos_2224"}
+      {
+        "publisher": "Spiideo",
+        "title": "The road to the 2026 World Cup: Mexico’s innovative approach to video",
+        "date": "18 oct 2023",
+        "url": "https://www.spiideo.com/cases/mexicos-innovative-approach-to-video-with-seeuplay/"
+      },
+      {
+        "publisher": "FMF",
+        "title": "Primer taller de proveedores estratégicos del CITEC",
+        "date": "4 sep 2025",
+        "url": "https://fmf.mx/noticia/citec-de-la-fmf-impulsa-la-innovacion-tecnologica-en-el-futbol-mexicano-con-el-primer-taller-de-proveedores-estrategicos_2224"
+      }
     ]
   },
   {
@@ -46,7 +99,12 @@ window.FMF_MEXICO_CASES = [
     "request": "Revisar con CITEC las marcas de tiempo de una jornada y seguir diez convocatorias desde la entrega del club hasta la revisión de la selección, usando identificadores codificados.",
     "kpi": "Entregas completas dentro de 24 horas / entregas esperadas. Convocados con datos disponibles al inicio de la concentración / convocados revisados.",
     "sources": [
-      {"publisher":"FMF","title":"Protocolo de Equipamiento Tecnológico de Liga MX, arts. 1, 3 y 7","date":"Temporada 2026/27","url":"https://fmf.mx/docs/reglamentos/514.pdf#page=4"}
+      {
+        "publisher": "FMF",
+        "title": "Protocolo de Equipamiento Tecnológico de Liga MX, arts. 1, 3 y 7",
+        "date": "Temporada 2026/27",
+        "url": "https://fmf.mx/docs/reglamentos/514.pdf#page=4"
+      }
     ]
   },
   {
@@ -62,9 +120,24 @@ window.FMF_MEXICO_CASES = [
     "request": "Solicitar a Arbitraje una muestra anonimizada de jugadas comparables antes y después, con tiempos de alerta, revisión y decisión final.",
     "kpi": "Mediana y percentil 90 de segundos de revisión en incidentes comparables. Alertas corregidas / alertas revisadas.",
     "sources": [
-      {"publisher":"Liga BBVA MX","title":"Presentamos el SAOT en Liga BBVA MX","date":"9 ene 2026","url":"https://www.youtube.com/watch?v=Tlws7n07wBg"},
-      {"publisher":"Genius Sports","title":"Technology and AI partnership with Liga MX","date":"4 may 2026","url":"https://www.geniussports.com/newsroom/genius-sports-and-liga-mx-strike-landmark-technology-and-ai-partnership-to-drive-future-of-mexican-soccer/"},
-      {"publisher":"FMF","title":"Reglamento de Competencia de Liga MX, apéndice IV","date":"Temporada 2025/26","url":"https://fmf.mx/docs/reglamentos/483.pdf#page=82"}
+      {
+        "publisher": "Liga BBVA MX",
+        "title": "Presentamos el SAOT en Liga BBVA MX",
+        "date": "9 ene 2026",
+        "url": "https://www.youtube.com/watch?v=Tlws7n07wBg"
+      },
+      {
+        "publisher": "Genius Sports",
+        "title": "Technology and AI partnership with Liga MX",
+        "date": "4 may 2026",
+        "url": "https://www.geniussports.com/newsroom/genius-sports-and-liga-mx-strike-landmark-technology-and-ai-partnership-to-drive-future-of-mexican-soccer/"
+      },
+      {
+        "publisher": "FMF",
+        "title": "Reglamento de Competencia de Liga MX, apéndice IV",
+        "date": "Temporada 2025/26",
+        "url": "https://fmf.mx/docs/reglamentos/483.pdf#page=82"
+      }
     ]
   },
   {
@@ -80,8 +153,18 @@ window.FMF_MEXICO_CASES = [
     "request": "Seguir una activación desde la orden de compra hasta la evidencia de emisión, la factura y la distribución del ingreso entre titulares de derechos.",
     "kpi": "Ingreso neto atribuible al titular por partido = cobro asignado menos costo incremental y sustitución de inventario existente. Comparar juegos con audiencia similar.",
     "sources": [
-      {"publisher":"TelevisaUnivision","title":"Immersive Liga MX broadcasts on U.S. networks","date":"9 sep 2026","url":"https://corporate.televisaunivision.com/press/press-releases/2026/09/09/genius-sports-and-televisaunivision-to-launch-new-era-of-immersive-liga-mx-broadcasts/"},
-      {"publisher":"Genius Sports","title":"Launch schedule for enhanced Liga MX broadcasts","date":"9 sep 2026","url":"https://www.geniussports.com/newsroom/genius-sports-and-televisaunivision-to-launch-new-era-of-immersive-liga-mx-broadcasts/"}
+      {
+        "publisher": "TelevisaUnivision",
+        "title": "Immersive Liga MX broadcasts on U.S. networks",
+        "date": "9 sep 2026",
+        "url": "https://corporate.televisaunivision.com/press/press-releases/2026/09/09/genius-sports-and-televisaunivision-to-launch-new-era-of-immersive-liga-mx-broadcasts/"
+      },
+      {
+        "publisher": "Genius Sports",
+        "title": "Launch schedule for enhanced Liga MX broadcasts",
+        "date": "9 sep 2026",
+        "url": "https://www.geniussports.com/newsroom/genius-sports-and-televisaunivision-to-launch-new-era-of-immersive-liga-mx-broadcasts/"
+      }
     ]
   },
   {
@@ -97,7 +180,12 @@ window.FMF_MEXICO_CASES = [
     "request": "Revisar con Comercial y Jurídico una campaña, su audiencia autorizada, la regla de exclusión y un grupo de comparación. Usar el registro propio de Fan Engagement.",
     "kpi": "Diferencia de margen por aficionado elegible entre campaña personalizada y grupo de control, incluidos descuentos, costo de contacto y bajas.",
     "sources": [
-      {"publisher":"FMF","title":"Aviso de privacidad integral de Fan Engagement","date":"1 abr 2026","url":"https://fmf.mx/privacidad/aviso-de-privacidad-integral-fan-engagement-de-la-fmf_113"}
+      {
+        "publisher": "FMF",
+        "title": "Aviso de privacidad integral de Fan Engagement",
+        "date": "1 abr 2026",
+        "url": "https://fmf.mx/privacidad/aviso-de-privacidad-integral-fan-engagement-de-la-fmf_113"
+      }
     ]
   },
   {
@@ -113,8 +201,18 @@ window.FMF_MEXICO_CASES = [
     "request": "Revisar con Jurídico y Operaciones la finalidad por sistema, las versiones de avisos y el registro de autorizaciones. Trabajar con conteos agregados de acceso.",
     "kpi": "En una muestra auditada, registros con evidencia de autorización aplicable / registros revisados. Investigar cada excepción con el responsable.",
     "sources": [
-      {"publisher":"Incode","title":"Caso de estudio de Liga MX sobre el Fan ID","date":"Sin fecha","url":"https://www.incode.com/es/casos-estudio/liga-mx/"},
-      {"publisher":"Secretaría Anticorrupción y Buen Gobierno","title":"Comunicado 078 sobre el tratamiento de datos del Fan ID","date":"12 jul 2026","url":"https://www.gob.mx/buengobierno/prensa/buen-gobierno-sanciona-a-la-federacion-mexicana-de-futbol-con-42-8-millones-de-pesos-por-violaciones-a-la-proteccion-de-datos-personales"}
+      {
+        "publisher": "Incode",
+        "title": "Caso de estudio de Liga MX sobre el Fan ID",
+        "date": "Sin fecha",
+        "url": "https://www.incode.com/es/casos-estudio/liga-mx/"
+      },
+      {
+        "publisher": "Secretaría Anticorrupción y Buen Gobierno",
+        "title": "Comunicado 078 sobre el tratamiento de datos del Fan ID",
+        "date": "12 jul 2026",
+        "url": "https://www.gob.mx/buengobierno/prensa/buen-gobierno-sanciona-a-la-federacion-mexicana-de-futbol-con-42-8-millones-de-pesos-por-violaciones-a-la-proteccion-de-datos-personales"
+      }
     ]
   },
   {
@@ -130,7 +228,12 @@ window.FMF_MEXICO_CASES = [
     "request": "Pedir al responsable del canal un embudo agregado de los últimos 90 días, desde registro autorizado hasta compra atribuida y recompra.",
     "kpi": "Compradores únicos / aficionados elegibles contactados. Comparar margen por persona contra una audiencia equivalente sin contacto.",
     "sources": [
-      {"publisher":"Valtech","title":"A Marketing Campaign Leading FMF to the World Cup","date":"Sin fecha","url":"https://www.valtech.com/es-es/casos/mexican-football-federation/"}
+      {
+        "publisher": "Valtech",
+        "title": "A Marketing Campaign Leading FMF to the World Cup",
+        "date": "Sin fecha",
+        "url": "https://www.valtech.com/es-es/casos/mexican-football-federation/"
+      }
     ]
   },
   {
@@ -146,7 +249,12 @@ window.FMF_MEXICO_CASES = [
     "request": "Revisar la autorización de diez secuencias del archivo de selecciones. Medir con Contenidos cuánto tarda en entregar el clip aprobado con ambos métodos.",
     "kpi": "Minutos por clip autorizado y publicado. Medir por separado margen de licencias y patrocinios efectivamente cobrados.",
     "sources": [
-      {"publisher":"Club América","title":"Ampliación de la alianza con WSC Sports","date":"28 feb 2026","url":"https://www.clubamerica.com.mx/noticias/wsc-sports-extiende-su-alianza-con-club-america-para-potenciar-el-contenido-en-redes-sociales-y-en-nueva-app-movil"}
+      {
+        "publisher": "Club América",
+        "title": "Ampliación de la alianza con WSC Sports",
+        "date": "28 feb 2026",
+        "url": "https://www.clubamerica.com.mx/noticias/wsc-sports-extiende-su-alianza-con-club-america-para-potenciar-el-contenido-en-redes-sociales-y-en-nueva-app-movil"
+      }
     ]
   },
   {
@@ -162,7 +270,12 @@ window.FMF_MEXICO_CASES = [
     "request": "Pedir al cuerpo técnico varonil una consulta del torneo, el informe revisado y la evidencia en video que se mostró al entrenador.",
     "kpi": "Minutos de preparación más revisión por informe aceptado, comparados con el método anterior para el mismo tipo de rival.",
     "sources": [
-      {"publisher":"Lenovo","title":"All 48 Teams Use FIFA AI Pro at FIFA World Cup 2026","date":"16 jul 2026","url":"https://news.lenovo.com/pressroom/press-releases/all-48-teams-use-fifa-ai-pro-world-cup-2026/"}
+      {
+        "publisher": "Lenovo",
+        "title": "All 48 Teams Use FIFA AI Pro at FIFA World Cup 2026",
+        "date": "16 jul 2026",
+        "url": "https://news.lenovo.com/pressroom/press-releases/all-48-teams-use-fifa-ai-pro-world-cup-2026/"
+      }
     ]
   },
   {
@@ -178,9 +291,24 @@ window.FMF_MEXICO_CASES = [
     "request": "Solicitar una matriz por proveedor con responsable, licencias, derechos de exportación, identificadores compartidos, renovaciones y entregas que usan los equipos.",
     "kpi": "Costo anual por equipo activo y proceso cubierto. Contar integraciones que enlazan el mismo partido sin conciliación manual / integraciones revisadas.",
     "sources": [
-      {"publisher":"FIFA","title":"Mexican Football Technological Innovation Centre","date":"19 ago 2018","url":"https://inside.fifa.com/innovation/news/mexican-football-technological-innovation-centre"},
-      {"publisher":"FMF","title":"Primer taller de proveedores estratégicos del CITEC","date":"4 sep 2025","url":"https://fmf.mx/noticia/citec-de-la-fmf-impulsa-la-innovacion-tecnologica-en-el-futbol-mexicano-con-el-primer-taller-de-proveedores-estrategicos_2224"},
-      {"publisher":"FMF","title":"Nueva etapa del Centro de Innovación Tecnológica","date":"26 ago 2026","url":"https://fmf.mx/noticia/nueva-etapa-del-centro-de-innovacion-tecnologica_2294"}
+      {
+        "publisher": "FIFA",
+        "title": "Mexican Football Technological Innovation Centre",
+        "date": "19 ago 2018",
+        "url": "https://inside.fifa.com/innovation/news/mexican-football-technological-innovation-centre"
+      },
+      {
+        "publisher": "FMF",
+        "title": "Primer taller de proveedores estratégicos del CITEC",
+        "date": "4 sep 2025",
+        "url": "https://fmf.mx/noticia/citec-de-la-fmf-impulsa-la-innovacion-tecnologica-en-el-futbol-mexicano-con-el-primer-taller-de-proveedores-estrategicos_2224"
+      },
+      {
+        "publisher": "FMF",
+        "title": "Nueva etapa del Centro de Innovación Tecnológica",
+        "date": "26 ago 2026",
+        "url": "https://fmf.mx/noticia/nueva-etapa-del-centro-de-innovacion-tecnologica_2294"
+      }
     ]
   }
 ];
