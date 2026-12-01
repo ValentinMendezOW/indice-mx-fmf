@@ -1,6 +1,6 @@
 # Índice MX · Observatorio de futbol mexicano
 
-Open [the standalone FMF observatory](output/Observatorio-Liga-MX.html) in a browser. [The walkthrough](output/Recorrido-Indice-MX.mp4) is a recording of the working app with Spanish captions. The Spanish workbench, its sources, the fitted performance model, the FMF assessment and the two-page business case are embedded in this file. For the editable edition, open `index.html` or `liga.html`. Run `python3 tools/empaquetar_liga.py` after changing the sources.
+Open [the standalone FMF observatory](output/Observatorio-Liga-MX.html) in a browser. [The walkthrough](output/Recorrido-Indice-MX.mp4) is a recording of the working app with Spanish captions. The Spanish workbench, its sources, the fitted performance model, the FMF assessment and both downloadable PDFs are embedded in this file. For the editable edition, open `index.html` or `liga.html`. The research build steps below update both offline editions.
 
 ## Meeting route
 
@@ -8,8 +8,8 @@ Open [the standalone FMF observatory](output/Observatorio-Liga-MX.html) in a bro
 2. **Carrera a la liguilla.** Apply the 1–2 scenario to Atlas–Guadalajara on the last day of Clausura 2025. Guadalajara moves into tenth, replacing Pumas. Try the Tigres–Pumas example to change the same qualification place through a different match.
 3. **Rendimiento.** Inspect Cruz Azul's 42 points against 29.7 expected in Apertura 2024. Click another club, brush a run of jornadas, then inspect the fixture forecast that produced its expected points. Open the out-of-time validation to inspect forecast calibration on a later tournament.
 4. **Patrocinios.** Start with Apertura 2026. The preseason selection uses 306 prior matches. Compare its six fixtures with the early-calendar and host-only policies, then adjust the operator’s contractual share from 60% to 40%. The same illustrative MXN 4 million quote moves from a positive contribution of MXN 760,000 to a loss of MXN 40,000. The match records are observed. Contract terms, costs and availability of sponsorship inventory must be supplied by the operator.
-5. **Valor para la FMF.** Select a capability to see its proposed owner, the decision it changes, a baseline, a 90-day pilot and a measurable adoption criterion. Export the five-row matrix or download [the two-page FMF business case](output/pdf/Capacidades-y-retorno-FMF.pdf). Rebuild the memo with `python3 tools/crear_caso_de_negocio.py` in a Python environment with ReportLab and Node on PATH.
-6. **Territorio and Diagnóstico FMF.** Click Monterrey, choose goals, then inspect the 76–80 minute group. Open a linked match to see its event log. Switch to **Asistencia 2025–26** and change the crowd threshold to see the qualifying matches and their referee reports. The FMF diagnostic compares documented workflows across federations and includes assessment questions, data coverage and a 90-day pilot. Save meeting findings to **Cuaderno** and download them.
+5. **Valor para la FMF.** Select a capability to see its proposed owner, the decision it changes, a baseline, a 90-day pilot and a measurable adoption criterion. Export the five-row matrix or download [the FMF business case](output/pdf/Capacidades-y-retorno-FMF.pdf). Rebuild the memo with `python3 tools/crear_caso_de_negocio.py` in a Python environment with ReportLab and Node on PATH.
+6. **Territorio and Diagnóstico FMF.** Click Monterrey, choose goals, then inspect the 76–80 minute group. Open a linked match to see its event log. Switch to **Asistencia 2025–26** and change the crowd threshold to see the qualifying matches and their referee reports. Start **Diagnóstico FMF** with the 51 clubs that have access to Sportian, then switch to Bélgica in **Benchmark internacional** to see how a commercial result was measured. **Evaluación interna** connects each interview to a working record and decision. **Decisiones a 90 días** gives pilots for opponent reports, sponsorship inventory and archive licensing. Save meeting findings to **Cuaderno** and download them.
 
 ## Source coverage
 
@@ -19,7 +19,7 @@ The prep scripts and embedded data are in `liga/`. To rebuild the Kaggle file fr
 
 # Entre líneas · Estudio anterior
 
-Open **output/Entre-lineas-FMF.html** in Chrome, Safari or Edge. The studio, its data and models, and the research PDF are contained in one offline file. The five-page brief is also available at **output/pdf/Diagnostico-IA-FMF.pdf**. Original source links require internet access.
+Open **output/Entre-lineas-FMF.html** in Chrome, Safari or Edge. The studio, its data and models, and the research PDF are contained in one offline file. The [executive diagnostic](output/pdf/Diagnostico-IA-FMF.pdf) is also available separately. Original source links require internet access.
 
 ## An eight-minute meeting route
 
@@ -29,7 +29,7 @@ Open **output/Entre-lineas-FMF.html** in Chrome, Safari or Edge. The studio, its
 
 **3 · Optimize for the federation.** Open **Mesa de competición** with Chivas selected. The club’s published Apertura 2026 draw anchors the six fixtures. **Completar liga** produces a compatible 54-match proposal. Return to the club controls, choose **Recorrido conjunto** and press **Optimizar cruces**. The club and its three visitors save 2,156 modeled km, yet the minimum league-wide completion rises by 293 km. Choose **Minimizar toda la liga** to find the 62,790 km proposal across all 18 clubs. Click a matrix cell to see its fixture and download the 54-row CSV. The model generates intergroup opponent assignments. Match dates, stadium availability, broadcast commitments and negotiated scheduling preferences are additional inputs for a production pilot. Save the finding.
 
-**4 · Leave with a decision.** Open **Cuaderno**, add the staff’s decision or open question next to each saved scenario, then export the session. The exported HTML retains the view, interpretation and source, and can be printed to PDF. Open **Diagnóstico** for the common evidence scale, four federation benchmarks and the proposed 90-day pilot against the current CITEC briefing workflow.
+**4 · Leave with a decision.** Open **Cuaderno**, add the staff’s decision or open question next to each saved scenario, then export the session. The exported HTML retains the view, interpretation and source, and can be printed to PDF. Open **Diagnóstico** to inspect the Mexican evidence, international comparisons, assessment tests and three proposed 90-day pilots.
 
 ## Analytical scope
 
@@ -44,8 +44,20 @@ Each studio includes its methods, assumptions and original links. [Wyscout event
 ## Working files
 
 - `entre-lineas.html` opens the editable edition of Entre líneas. `studio/replay`, `studio/atlas` and `studio/competition` hold their respective data preparation scripts and browser implementations.
-- `research.js` and `INVESTIGACION.md` contain the sourced assessment. `tools/crear_informe.py` builds the brief. After editing any source or the PDF, run `python3 tools/empaquetar.py` to update the standalone studio.
+- [Mexican cases](liga/evidence/mexico.js), [international peers](liga/evidence/peers.js) and [assessment and pilots](liga/evidence/fieldwork.js) are the shared source records for both apps and the PDF. [INVESTIGACION.md](INVESTIGACION.md) summarizes the management decision and how to interpret the evidence.
 - `output/Recorrido-FMF.mp4` is a recorded walkthrough of the actual application, with Spanish captions.
+
+## Rebuild the research deliverables
+
+From the repository root, use Python 3 with ReportLab installed. Regenerate the diagnostic PDF first, then embed it in both standalone editions.
+
+```sh
+python3 tools/crear_informe.py
+python3 tools/empaquetar_liga.py
+python3 tools/empaquetar.py
+```
+
+The research cutoff is 1 December 2026. Each case has a stable ID, named actor, evidence stage, reference period, finding, boundary, artifact request, proposed KPI and source links. Keep proposal thresholds distinct from observed results. Update the Markdown summary when the conclusions change.
 
 ## Archival photographs
 

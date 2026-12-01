@@ -122,6 +122,7 @@
     const [name, arg] = (location.hash.slice(1) || "pulse").split("/");
     const key = routes.includes(name) ? name : "pulse";
     if (current === key + "/" + (arg || "")) return;
+    const withinDiagnostic = current?.startsWith("evidence/") && key === "evidence";
     if (cleanup) cleanup();
     room.innerHTML = "";
     delete room.ligaEvidence;
@@ -148,7 +149,11 @@
     const capabilityLink = document.querySelector("#capability-link");
     capabilityLink.hidden = !capability;
     if (capability) capabilityLink.href = "#value/" + capability;
-    window.scrollTo(0, 0);
+    if (withinDiagnostic && arg && window.matchMedia("(max-width:680px)").matches) {
+      room.querySelector(".dx-nav")?.scrollIntoView({block:"start"});
+    } else {
+      window.scrollTo(0, 0);
+    }
   }
   window.LigaNav = {
     pulse: (id) => {

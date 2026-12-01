@@ -30,6 +30,7 @@ def build():
     html = re.sub(r'<script src="([^"]+)"></script>', inline_script, html)
     pdf = ROOT / 'output/pdf/Diagnostico-IA-FMF.pdf'
     html = html.replace('href="output/pdf/Diagnostico-IA-FMF.pdf"', f'href="{uri(pdf)}"')
+    html = html.replace('href="assets/indice-mx.svg"', f'href="{uri(ROOT / "assets/indice-mx.svg")}"')
     licenses = '\n\n'.join(p.read_text() for p in sorted((ROOT / 'assets/fonts').glob('*OFL.txt')))
     html = html.replace('</head>', f'<script type="text/plain" id="font-licenses">{licenses}</script>\n</head>')
     out = ROOT / 'output/Entre-lineas-FMF.html'

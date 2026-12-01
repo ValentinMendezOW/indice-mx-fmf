@@ -1,10 +1,10 @@
-"""Genera el informe ejecutivo en PDF a partir del diagnóstico de la FMF."""
+"""Render the executive diagnostic from the same research records as the website."""
+
 import json
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
-from reportlab.lib.utils import ImageReader
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
@@ -13,236 +13,281 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = json.loads((ROOT / "research.js").read_text().split(" = ", 1)[1].strip().removesuffix(";"))
-SOURCES = {source["id"]: source for source in DATA["sources"]}
-FONTS = ROOT / "assets" / "fonts"
-for name, filename in {
-    "Display": "barlow-condensed-600.ttf", "Heavy": "barlow-condensed-700.ttf",
-    "Body": "dm-sans-400.ttf", "Medium": "dm-sans-500.ttf", "Bold": "dm-sans-700.ttf",
-}.items():
-    pdfmetrics.registerFont(TTFont(name, FONTS / filename))
+OUT = ROOT / "output/pdf/Diagnostico-IA-FMF.pdf"
+WIDTH, HEIGHT = letter
+LEFT, RIGHT = 41, WIDTH - 41
+CONTENT = RIGHT - LEFT
+PAPER, DARK, INK = "#FFFEF8", "#102E31", "#193C3B"
+TEAL, SECOND, RULE = "#00685E", "#435D59", "#A7B7AE"
+LIME, LIGHT = "#D8ED75", "#E9F1E9"
+STAGES = ("Propósito", "Acceso", "Uso", "Impacto")
+CRITERIA = ("Finalidad o compromiso publicado.", "Herramienta disponible, contrato o piloto.",
+            "Trabajo realizado en un proceso identificable.",
+            "Resultado medido frente a una línea base comparable.")
 
-PAPER, MIDNIGHT, INK, MUTED = "#FFFFFF", "#12232D", "#182D37", "#4D636D"
-FAINT, LINE, GOLD, TEAL = "#EDF4F4", "#C8D7DB", "#D59C43", "#087F77"
-W, H = letter
-LEFT, RIGHT = 40, W - 40
-OUT = ROOT / "output" / "pdf" / "Diagnostico-IA-FMF.pdf"
-OUT.parent.mkdir(parents=True, exist_ok=True)
-pdf = canvas.Canvas(str(OUT), pagesize=letter, pageCompression=True)
-pdf.setTitle("La IA en el futbol mexicano | Diagnóstico preliminar de la FMF")
-pdf.setAuthor("Equipo de diagnóstico")
-pdf.setSubject("Capacidades, referentes internacionales y plan propuesto de 90 días")
 
-def box(x, top, width, height, color):
-    pdf.setFillColor(colors.HexColor(color))
-    pdf.rect(x, H - top - height, width, height, fill=1, stroke=0)
+def read_data(name):
+    source = (ROOT / f"liga/evidence/{name}.js").read_text()
+    return json.loads(source.split(" = ", 1)[1].strip().removesuffix(";"))
 
-def rule(x, top, right=RIGHT, color=LINE, width=0.65):
-    pdf.setStrokeColor(colors.HexColor(color))
-    pdf.setLineWidth(width)
-    pdf.line(x, H - top, right, H - top)
 
-def label(x, top, value, size=10, face="Body", color=INK, right=False):
-    pdf.setFillColor(colors.HexColor(color))
-    pdf.setFont(face, size)
-    draw = pdf.drawRightString if right else pdf.drawString
-    draw(x, H - top - size, value)
+def register_fonts():
+    for name, filename in {
+        "Display": "barlow-condensed-700.ttf", "Body": "dm-sans-400.ttf",
+        "Medium": "dm-sans-500.ttf", "Bold": "dm-sans-700.ttf",
+    }.items():
+        pdfmetrics.registerFont(TTFont(name, ROOT / "assets/fonts" / filename))
 
-def para(x, top, width, value, size=11.4, leading=16, face="Body", color=INK):
-    block = Paragraph(escape(value), ParagraphStyle(name=face, fontName=face, fontSize=size,
-                      leading=leading, textColor=colors.HexColor(color), splitLongWords=False))
-    _, height = block.wrap(width, H)
-    block.drawOn(pdf, x, H - top - height)
+
+def paragraph(value, size=10.4, face="Body", color=INK, leading=None, markup=False):
+    return Paragraph(value if markup else escape(str(value)), ParagraphStyle(
+        name=face, fontName=face, fontSize=size, leading=leading or size * 1.38,
+        textColor=colors.HexColor(color), splitLongWords=True,
+    ))
+
+
+def place(pdf, block, x, top, width):
+    _, height = block.wrap(width, HEIGHT)
+    if pdf is not None:
+        block.drawOn(pdf, x, HEIGHT - top - height)
     return top + height
 
-def cite(x, top, ids):
-    for item in ids:
-        source = SOURCES[item]
-        phrase = source["publisher"] + ", " + source["date"]
-        font_size = 8.7
-        width = pdfmetrics.stringWidth(phrase, "Medium", font_size)
-        label(x, top, phrase, font_size, "Medium", MIDNIGHT)
-        rule(x, top + 11.5, x + width, TEAL, .45)
-        pdf.linkURL(source["url"], (x - 1, H-top-14, x+width+1, H-top+1), relative=0)
-        x += width + 13
 
-def footer(num):
-    rule(LEFT, 746)
-    label(LEFT, 755, "FMF  /  Diagnóstico preliminar de IA", 8.6, "Medium", MUTED)
-    label(RIGHT, 755, f"{num} / 5", 8.6, "Medium", MUTED, right=True)
+def text(pdf, word, x, top, width, **style):
+    return place(pdf, paragraph(word, **style), x, top, width)
 
-def page_base(num, section):
-    box(0, 0, W, H, PAPER)
-    label(LEFT, 27, section, 10.1, "Bold", MIDNIGHT)
-    label(RIGHT, 27, "30 noviembre 2026", 9.3, "Medium", MUTED, right=True)
-    rule(LEFT, 47)
-    footer(num)
 
-def page_heading(title, description):
-    label(LEFT, 61, title, 39, "Heavy", MIDNIGHT)
-    return para(LEFT, 121, RIGHT-LEFT-12, description, 11.3, 16, "Body", MUTED)
+def rule(pdf, x, top, right, color=RULE, weight=.65):
+    if pdf is None:
+        return
+    pdf.setStrokeColor(colors.HexColor(color))
+    pdf.setLineWidth(weight)
+    pdf.line(x, HEIGHT - top, right, HEIGHT - top)
 
-def finish():
+
+def rect(pdf, x, top, width, height, color):
+    pdf.setFillColor(colors.HexColor(color))
+    pdf.rect(x, HEIGHT - top - height, width, height, fill=1, stroke=0)
+
+
+def field(pdf, label, value, x, top, width):
+    y = text(pdf, label, x, top, width, size=8.3, face="Bold", color=TEAL)
+    return text(pdf, value, x, y+2, width, size=10.1, leading=13.6)
+
+
+def paired(pdf, left, right, top, full=CONTENT):
+    width = (full-18)/2
+    return max(field(pdf, *left, LEFT, top, width),
+               field(pdf, *right, LEFT+width+18, top, width))
+
+
+def source_row(pdf, source, x, top, width):
+    link = escape(source['url'], {'"': '&quot;'})
+    date = source.get('date', '')
+    title = ' · '.join(str(s) for s in (source['publisher'], source['title'], date) if s)
+    markup = f'<link href="{link}" color="{TEAL}"><u>{escape(title)}</u></link>'
+    return text(pdf, markup, x, top, width, size=8.4, leading=10.8, markup=True)
+
+
+def case_block(pdf, item, top):
+    rule(pdf, LEFT, top, RIGHT, TEAL, 1.2)
+    line = f"{item['country']} · {item['actor']}    /    {item['when']}    /    {STAGES[item['stage']-1]}"
+    y = text(pdf, line, LEFT, top+7, CONTENT, size=8.7, face="Bold", color=SECOND)
+    y = text(pdf, item['title'], LEFT, y+3, CONTENT, size=22, leading=24, face="Display", color=DARK)
+    y = text(pdf, item['finding'], LEFT, y+4, CONTENT, size=10.7, leading=14.6)
+    y = field(pdf, "Alcance de la evidencia", item['boundary'], LEFT, y+6, CONTENT)
+    y = paired(pdf, ("Qué pedir a la FMF", item['request']), ("Indicador que conviene medir", item['kpi']), y+7)
+    for source in item['sources']:
+        y = source_row(pdf, source, LEFT, y+4, CONTENT)
+    return y
+
+
+def comparison_block(pdf, item, top):
+    rule(pdf, LEFT, top, RIGHT, TEAL, 1.2)
+    width = (CONTENT-18)/2
+    headings = []
+    for x, case, destination in ((LEFT, item['peer_case'], 'peers'),
+                                 (LEFT+width+18, item['mexico_case'], 'mexico')):
+        y = text(pdf, case['country'], x, top+6, width, size=8.8, face="Bold", color=TEAL)
+        y = text(pdf, case['title'], x, y+2, width, size=17, leading=18, face="Display", color=DARK)
+        if pdf is not None:
+            pdf.linkRect('', destination+"-"+case['id'], (x, HEIGHT-y-2, x+width, HEIGHT-top-6), relative=0)
+        headings.append(y)
+    return paired(pdf, ("Medida comparable", item['measure']),
+                  ("Diferencias por controlar", item['caveat']), max(headings)+6)
+
+
+def dimension_block(pdf, item, top):
+    rule(pdf, LEFT, top, RIGHT, TEAL, 1.2)
+    y = text(pdf, item['owner'], LEFT, top+7, CONTENT, size=9.2, face="Bold", color=SECOND)
+    y = text(pdf, item['title'], LEFT, y+3, CONTENT, size=22, leading=24, face="Display", color=DARK)
+    y = text(pdf, item['question'], LEFT, y+4, CONTENT, size=11.4, face="Medium")
+    y = paired(pdf, ("Documento o registro", item['artifact']), ("Comprobación", item['test']), y+8)
+    return paired(pdf, ("Medición", item['metric']), ("Decisión", item['decision']), y+7)
+
+
+def pilot_block(pdf, item, top):
+    rule(pdf, LEFT, top, RIGHT, TEAL, 1.2)
+    y = text(pdf, item['owner'], LEFT, top+7, CONTENT, size=9.2, face="Bold", color=SECOND)
+    y = text(pdf, item['title'], LEFT, y+3, CONTENT, size=22, leading=24, face="Display", color=DARK)
+    y = text(pdf, item['value'], LEFT, y+4, CONTENT, size=10.8, face="Medium")
+    y = paired(pdf, ("Línea base", item['baseline']), ("Prueba", item['test']), y+8)
+    return paired(pdf, ("Criterio para ampliar", item['gate']), ("Control mínimo", item['control']), y+7)
+
+
+def paginate(records, render, limit=3):
+    """Measure actual text before allocating pages. Keep each dossier together."""
+    pages, page, y = [], [], 139
+    for record in records:
+        end = render(None, record, y)
+        if page and (end > 725 or len(page) >= limit):
+            pages.append(page)
+            page, y = [], 139
+            end = render(None, record, y)
+        if end > 725:
+            raise ValueError(f"Record too long for one page: {record.get('id')}")
+        page.append(record)
+        y = end+19
+    if page:
+        pages.append(page)
+    return pages
+
+
+def chrome(pdf, page, total, heading=None):
+    rect(pdf, 0, 0, WIDTH, HEIGHT, PAPER)
+    if heading:
+        text(pdf, "ÍNDICE MX   /   INTELIGENCIA FEDERATIVA", LEFT, 23, 320, size=8.5, face="Bold", color=TEAL)
+        text(pdf, "1 DICIEMBRE 2026", RIGHT-86, 23, 86, size=8.5, face="Bold", color=SECOND)
+        rule(pdf, LEFT, 41, RIGHT)
+        text(pdf, heading[0], LEFT, 51, CONTENT, size=33, leading=36, face="Display", color=DARK)
+        end = text(pdf, heading[1], LEFT, 94, CONTENT, size=10.5, leading=14.5, color=SECOND)
+        if end > 131:
+            raise ValueError("Section introduction overflows.")
+    rule(pdf, LEFT, 746, RIGHT)
+    text(pdf, "Federación Mexicana de Futbol   /   Diagnóstico preliminar de IA", LEFT, 755, 410, size=8.3, color=SECOND)
+    text(pdf, f"{page:02d}  /  {total:02d}", RIGHT-41, 755, 45, size=8.3, face="Bold", color=TEAL)
+
+
+def cover(pdf, mx, peers, fieldwork):
+    rect(pdf, 0, 0, WIDTH, 277, DARK)
+    text(pdf, "ÍNDICE MX   /   FEDERACIÓN MEXICANA DE FUTBOL", LEFT, 29, 390, size=9.8, face="Bold", color=LIME)
+    text(pdf, "1 DIC 2026", RIGHT-69, 29, 80, size=9.7, face="Medium", color="#B8CEC1")
+    rule(pdf, LEFT, 54, RIGHT, "#4C6D67")
+    text(pdf, "Inteligencia artificial<br/>en la Federación", LEFT, 76, CONTENT, size=53, leading=52, face="Display", color=PAPER, markup=True)
+    text(pdf, "Diagnóstico de capacidades y decisiones de inversión", LEFT, 210, CONTENT, size=17, face="Medium", color=LIME)
+    for j, (number, label) in enumerate([
+        (len(mx), "casos en México"), (len(peers), "casos internacionales"),
+        (len(fieldwork['dimensions']), "áreas por evaluar"), (len(fieldwork['pilots']), "pilotos propuestos"),
+    ]):
+        x = LEFT+j*(CONTENT/4)
+        text(pdf, str(number), x, 297, 110, size=31, leading=32, face="Display", color=TEAL)
+        text(pdf, label, x, 334, CONTENT/4-8, size=9.7, face="Medium", color=INK)
+        pdf.linkRect('', ('mexico', 'peers', 'dimensions', 'pilots')[j],
+                     (x, HEIGHT-352, x+CONTENT/4-7, HEIGHT-294), relative=0)
+    rule(pdf, LEFT, 361, RIGHT)
+    y = text(pdf, "Qué sabemos hoy", LEFT, 379, CONTENT, size=25, leading=28, face="Display", color=DARK)
+    y = text(pdf, "En septiembre de 2026, Sportian reportó que 51 clubes tenían acceso a su plataforma de análisis. El alcance contratado abre una pregunta de gestión. ¿Cuántos equipos la usan para una decisión recurrente, quién valida el resultado y cuánto esfuerzo evita? La primera ficha identifica la publicación y la evidencia que conviene solicitar.", LEFT, y+8, CONTENT, size=12.3, leading=17.2)
+    y = text(pdf, "Qué decisión proponemos", LEFT, y+22, CONTENT, size=25, leading=28, face="Display", color=DARK)
+    y = text(pdf, "Nombrar un responsable por decisión y llevar a la primera sesión una entrega real, los registros que la originaron y su costo completo. Elegir el piloto con datos utilizables, línea base y criterio de continuidad acordados. La adopción, el ahorro y los ingresos atribuibles requieren medición interna.", LEFT, y+8, CONTENT, size=12.3, leading=17.2)
+    y = text(pdf, "Cómo leer los casos", LEFT, y+18, CONTENT, size=17, leading=19, face="Display", color=TEAL)
+    y = text(pdf, "Cada ficha identifica al actor, fecha, estado documentado, alcance y fuente. Una prueba, un contrato o una competición organizada por un tercero aportan evidencias diferentes. La documentación pública disponible deja por validar la madurez global, las tasas de uso y el retorno financiero de la FMF.", LEFT, y+6, CONTENT, size=10.3, leading=14.2, color=SECOND)
+    if y > 730:
+        raise ValueError("Cover overflows.")
+
+
+def method(pdf, mexico, peers, references):
+    y = 139
+    for i, (name, criterion) in enumerate(zip(STAGES, CRITERIA), 1):
+        rule(pdf, LEFT, y, RIGHT)
+        text(pdf, name, LEFT, y+8, 95, size=17, leading=19, face="Display", color=TEAL)
+        y = max(y+45, text(pdf, criterion, LEFT+102, y+10, CONTENT-111, size=10.6)+13)
+    y = text(pdf, "Qué observamos en la muestra", LEFT, y+12, CONTENT, size=22, leading=24, face="Display", color=DARK)
+    labels = ("Selección de casos",) + STAGES
+    col = (CONTENT-150)/4
+    rect(pdf, LEFT, y+8, CONTENT, 24, DARK)
+    for j, label in enumerate(labels):
+        x = LEFT+8 if j==0 else LEFT+150+(j-1)*col+5
+        text(pdf, label, x, y+14, 130 if j==0 else col-8, size=8.9, face="Bold", color=PAPER)
+    y += 34
+    for label, cases in (("México", mexico), ("Referentes internacionales", peers)):
+        text(pdf, label, LEFT+8, y+2, 139, size=9.5, face="Medium")
+        for idx in range(4):
+            count = sum(c['stage'] == idx+1 for c in cases)
+            text(pdf, str(count), LEFT+155+idx*col, y+1, col-8, size=11, face="Bold", color=TEAL)
+        y += 23
+        rule(pdf, LEFT, y, RIGHT)
+    y = text(pdf, "Cada caso cuenta una vez, en el último hito acreditado. La selección es intencional y corresponde a procesos publicados con fuentes primarias. Una cifra de cobertura, los años de contrato o la precisión técnica anunciada requieren un indicador de negocio y una comparación para acreditar impacto.", LEFT, y+9, CONTENT, size=10, leading=14, color=SECOND)
+    y = text(pdf, "De la fuente al trabajo de campo", LEFT, y+17, CONTENT, size=22, leading=24, face="Display", color=DARK)
+    y = text(pdf, "Registrar cada dimensión como pendiente, declarada en entrevista, verificada con evidencia o medida contra línea base. Identificar al dueño y la fecha del documento revisado. Cuando varios actores comparten una solución, documentar quién opera, quién aprueba y qué derechos de uso conserva la Federación.", LEFT, y+6, CONTENT, size=10.4, leading=14.4)
+    if references:
+        y = text(pdf, "Referencias de método", LEFT, y+13, CONTENT, size=12, face="Bold", color=TEAL)
+        for source in references:
+            y = source_row(pdf, source, LEFT, y+4, CONTENT)
+    if y > 730:
+        raise ValueError(f"Method page overflows at {y:.1f}.")
+
+
+def main():
+    register_fonts()
+    mexico, peers, work = read_data("mexico"), read_data("peers"), read_data("fieldwork")
+    cases = {case['id']: case for case in mexico+peers}
+    comparisons = [dict(pair, id=pair['peer'], title=cases[pair['peer']]['title'],
+                        peer_case=cases[pair['peer']], mexico_case=cases[pair['mexico']])
+                   for pair in work['comparisons']]
+    sections = [
+        (("México | Evidencia pública", "Capacidades documentadas en la FMF y su ecosistema. El responsable y el ámbito del caso delimitan cada conclusión."), mexico, case_block, 2),
+        (("Referentes internacionales", "Comparar tareas equivalentes, su estado de implantación y la evidencia de uso. Los indicadores de las fichas son propuestas de medición para la FMF."), peers, case_block, 2),
+        (("Qué comparar con México", "Cada par comparte una decisión de trabajo. Abrir el título de cualquiera de los casos para consultar las fuentes y el ámbito documentado."), comparisons, comparison_block, 5),
+        (("Evaluación con los equipos", "Usar una entrega real y sus registros para responder cada pregunta. Los responsables y las métricas son propuestas para acordar durante el trabajo de campo."), work['dimensions'], dimension_block, 3),
+        (("Pilotos y decisiones de inversión", "Acordar la línea base, el responsable, el control y la regla de continuidad antes de probar. Los umbrales son criterios propuestos para la evaluación."), work['pilots'], pilot_block, 3),
+    ]
+    pages = [(section, heading, group, render, index == 0)
+             for section, (heading, records, render, limit) in zip(
+                 ("mexico", "peers", "crosswalk", "dimensions", "pilots"), sections)
+             for index, group in enumerate(paginate(records, render, limit))]
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    pdf = canvas.Canvas(str(OUT), pagesize=letter, pageCompression=True)
+    pdf.setTitle("Inteligencia artificial en la Federación | Diagnóstico de capacidades")
+    pdf.setAuthor("Índice MX")
+    pdf.setSubject("Evidencia mexicana, referentes comparables, trabajo de campo y decisiones de inversión")
+    total = len(pages)+2
+    pdf.bookmarkPage("exec")
+    pdf.addOutlineEntry("Resumen ejecutivo", "exec")
+    chrome(pdf, 1, total)
+    cover(pdf, mexico, peers, work)
     pdf.showPage()
+    pdf.bookmarkPage("method")
+    pdf.addOutlineEntry("Cómo valorar la evidencia", "method")
+    chrome(pdf, 2, total, ("Cómo valorar la evidencia", "El hito clasifica una actividad y su actor. La evaluación organizacional requiere entrevistas, registros de trabajo y resultados comparables."))
+    method(pdf, mexico, peers, work['references'])
+    pdf.showPage()
+    for number, (section, heading, records, render, first) in enumerate(pages, 3):
+        if first:
+            pdf.bookmarkPage(section)
+            pdf.addOutlineEntry(heading[0], section, closed=True)
+        chrome(pdf, number, total, heading)
+        y = 139
+        for record in records:
+            bookmark = section+"-"+record["id"]
+            pdf.bookmarkHorizontalAbsolute(bookmark, HEIGHT-y+10)
+            pdf.addOutlineEntry(record["title"], bookmark, level=1)
+            y = render(pdf, record, y)+19
+        if number == total and y+181 < 731:
+            rect(pdf, LEFT, y, CONTENT, 181, DARK)
+            inner, span = LEFT+16, CONTENT-32
+            pos = text(pdf, "Acuerdo de cierre", inner, y+12, span, size=23, leading=25, face="Display", color=LIME)
+            for label, value in (
+                ("Responsable", "Nombrar a quien acepta el resultado y puede suspender el uso."),
+                ("Evidencia", "Anexar la muestra, la línea base, los costos de revisión y las correcciones."),
+                ("Decisión", "Registrar si se amplía, se ajusta o se cierra la prueba, con fecha y presupuesto."),
+            ):
+                pos += 9
+                text(pdf, label, inner, pos, 88, size=10.1, face="Bold", color=LIME)
+                pos = text(pdf, value, inner+95, pos, span-95, size=10.2, leading=13.5, color=PAPER)
+        pdf.showPage()
+    pdf.save()
+    print(f"{OUT} ({total} páginas)")
 
-# Apertura
-box(0, 0, W, H, PAPER)
-box(0, 0, W, 254, MIDNIGHT)
-label(LEFT, 30, "Federación Mexicana de Futbol", 13, "Medium", "#B6DEDB")
-label(RIGHT, 34, "30 noviembre 2026", 10, "Medium", "#B6DEDB", right=True)
-rule(LEFT, 61, color="#49706F")
-label(LEFT, 72, "La IA en el", 64, "Heavy", PAPER)
-label(LEFT, 134, "futbol mexicano", 64, "Heavy", PAPER)
-label(LEFT, 222, "Diagnóstico preliminar y referentes internacionales", 14, "Medium", PAPER)
-photo = ImageReader(str(ROOT/"studio"/"assets"/"mexico-moscu.jpg"))
-image_width, image_height = photo.getSize()
-scaled_height = image_height * W/image_width
-photo_top, banner_height = 254, 221
-# The uniform scale retains the original aspect ratio. Show faces and shoulders.
-pdf.saveState()
-clip_path = pdf.beginPath()
-clip_path.rect(0, H-photo_top-banner_height, W, banner_height)
-pdf.clipPath(clip_path, stroke=0, fill=0)
-pdf.drawImage(photo, 0, H-photo_top-scaled_height+(scaled_height-banner_height)*0.34,
-              width=W, height=scaled_height)
-pdf.restoreState()
-credit = "México, Moscú 2018. Foto recortada: D. Sadovnikov / soccer.ru."
-label(LEFT,480,credit,7.6,"Body",MUTED)
-for phrase, url, x in [
-    ("Original en Wikimedia", "https://commons.wikimedia.org/wiki/File:Ger-Mex_(13).jpg", 414),
-    ("CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0/", 510)
-]:
-    width=pdfmetrics.stringWidth(phrase,"Medium",7.6)
-    label(x,480,phrase,7.6,"Medium",TEAL)
-    rule(x,490,x+width,TEAL,.4)
-    pdf.linkURL(url,(x-1,H-492,x+width+1,H-478),relative=0)
-label(LEFT, 505, "La decisión para la FMF", 29, "Heavy", MIDNIGHT)
-para(LEFT, 551, RIGHT-LEFT, "El CITEC reúne desde 2018 datos, video y herramientas de rendimiento. Las fuentes públicas acreditan uso de IA en procesos deportivos concretos. La madurez del conjunto de la FMF sigue por validar. Conviene medir qué decisiones mejoran y dónde persiste el trabajo manual.", 13.1, 18.8)
-cite(LEFT, 636, ["citec18", "citec26", "fifapro", "saot"])
-box(LEFT, 666, 4, 55, GOLD)
-para(LEFT+15, 671, RIGHT-LEFT-23, "Para la primera reunión, pedir un informe de partido reciente. Seguir un pase desde el evento y el video hasta la nota que recibe el cuerpo técnico. Cronometrar la revisión con el analista.", 11.3, 16.5, "Medium")
-footer(1)
-finish()
 
-# Evidencia mexicana
-page_base(2, "México")
-page_heading("Qué ya está en marcha", "En la FMF conviven una capacidad institucional, servicios contratados y procesos en operación. Cada uno exige una pregunta distinta en la entrevista.")
-rows = [
- ("Infraestructura", "El CITEC reúne a siete aliados", "La FMF identificó responsables de implementación y alianzas en 2025. En agosto de 2026 sumó siete socios que cubren datos, video, rendimiento y gestión de atletas.", "¿Qué fuentes se pueden cruzar y reutilizar?", ["citec25","citec26"]),
- ("Selecciones", "Una experiencia de torneo y un despliegue más amplio", "Lenovo reporta que las 48 selecciones del Mundial 2026 usaron FIFA AI Pro, una herramienta del torneo. Sportian proporcionó su plataforma a la varonil y anunció acceso para 51 clubes y su incorporación a la selección femenil.", "¿Qué módulos usan los analistas semana a semana?", ["fifapro","sportian"]),
- ("Liga MX", "El fuera de lugar semiautomático llegó al VAR", "Genius Sports sitúa el inicio en el Clausura 2026. El sistema alerta al VAR. El reglamento de esa temporada reservó la decisión final al árbitro.", "¿Cuánto duran las revisiones y qué alertas se corrigen?", ["saot","reg25"]),
- ("Afición", "La FMF declara finalidades comerciales de IA", "El aviso de Fan Engagement contempla estimar intereses y evaluar servicios digitales. Corresponde a las áreas comercial y de datos confirmar qué modelos se usan y qué beneficio aportan.", "¿Qué campañas permiten medir un efecto incremental?", ["fan"])
-]
-for i,(area,title,body,question,ids) in enumerate(rows):
-    top=174+i*137
-    rule(LEFT,top)
-    label(LEFT,top+12,area,11.1,"Bold",MUTED)
-    label(155,top+9,title,21,"Display",MIDNIGHT)
-    end=para(155,top+42,RIGHT-155,body,10.7,14.3)
-    end=para(155,end+5,RIGHT-155,question,10.4,13.4,"Bold",INK)
-    cite(155,end+3,ids)
-finish()
-
-# Comparación por hito, incluida una fila por caso mexicano.
-page_base(3, "Benchmark internacional")
-page_heading("Qué vale la pena comparar", "La escala describe el avance de un proceso en la fecha de su fuente. Los puntos llenos señalan hitos documentados y los vacíos indican qué falta verificar.")
-start=179
-box(LEFT,start,RIGHT-LEFT,37,MIDNIGHT)
-label(LEFT+10,start+10,"Institución y proceso",10.4,"Bold",PAPER)
-columns=[338,400,459,532]
-for center,heading in zip(columns,["Propósito","Acceso","Uso","Impacto"]):
-    half=pdfmetrics.stringWidth(heading,"Bold",9.3)/2
-    label(center-half,start+11,heading,9.3,"Bold",PAPER)
-cases=[
- ("México", "FIFA AI Pro en el Mundial varonil", "fifapro",3),
- ("México", "Sportian para 51 clubes", "sportian",2),
- ("Liga MX", "Fuera de lugar semiautomático", "saot",3),
- ("México", "Perfil de intereses de aficionados", "fan",1),
- ("Alemania", "Visoría juvenil con cámaras de IA", "dfb",3),
- ("Brasil", "Analítica de la selección femenil", "cbf",2),
- ("EE. UU.", "Catalogación del archivo audiovisual", "ussf",3),
- ("Japón", "Uso de IA en la práctica del entrenador", "jfa",2),
-]
-for i,(country,case,key,level) in enumerate(cases):
-    top=start+37+i*38
-    if i%2==0: box(LEFT,top,RIGHT-LEFT,38,FAINT)
-    label(LEFT+10,top+3,country+"   /   "+SOURCES[key]["publisher"]+", "+SOURCES[key]["date"],8.5,"Bold",MUTED)
-    case_width = pdfmetrics.stringWidth(case,"Medium",10.1)
-    label(LEFT+10,top+17,case,10.1,"Medium",MIDNIGHT)
-    rule(LEFT+10,top+29,LEFT+10+case_width,TEAL,.42)
-    pdf.linkURL(SOURCES[key]["url"],(LEFT+9,H-top-31,LEFT+12+case_width,H-top-12),relative=0)
-    for j,center in enumerate(columns):
-        hit=j<level
-        pdf.setFillColor(colors.HexColor(MIDNIGHT if hit else (FAINT if i%2==0 else PAPER)))
-        pdf.setStrokeColor(colors.HexColor(MIDNIGHT if hit else "#8FA4AA"))
-        pdf.setLineWidth(.85)
-        pdf.circle(center,H-top-19,4.1,stroke=1,fill=1)
-    rule(LEFT,top+38)
-label(LEFT,537,"Qué trasladar al diagnóstico",23,"Heavy",MIDNIGHT)
-lessons=[
- ("Alemania", "El DFB filmó torneos sub-14 a sub-16. Medir cobertura de sedes y tiempo para localizar un clip."),
- ("Brasil", "La CBF contrató Driblab hasta 2027. Medir ligas femeniles cubiertas y horas por informe de rival."),
- ("EE. UU.", "U.S. Soccer renovó su archivo con Veritone. Cronometrar búsquedas de clips y seguir las licencias."),
- ("Japón", "La JFA publicó un curso práctico de IA. Comprobar si el entrenador aplica la tarea un mes después."),
-]
-for i,(place,lesson) in enumerate(lessons):
-    col=i%2; row=i//2; x=LEFT+col*277; top=582+row*72
-    label(x,top,place,11,"Bold",MIDNIGHT)
-    para(x,top+18,249,lesson,10.7,15)
-finish()
-
-# Diagnóstico
-page_base(4, "Evaluación interna")
-page_heading("Qué revisar con el equipo", "Seguir una secuencia desde el video hasta la sesión técnica. Completar el diagnóstico con quienes preparan, revisan y utilizan la evidencia de cada partido.")
-checks = [
- ("Estrategia", "¿Quién responde por el resultado?", "Revisar cartera, presupuesto y decisiones recientes con Dirección y CITEC."),
- ("Datos", "¿Es posible cruzar dos fuentes?", "Tomar un partido de prueba. Comprobar identificadores, exportación, cobertura y permisos de reutilización."),
- ("Adopción", "¿Qué cambia en una jornada real?", "Observar a analistas y operadores. Contrastar registros de uso con una entrega reciente de la varonil y la femenil."),
- ("Supervisión", "¿Quién puede corregir una salida?", "Seguir una nota de partido hasta su aprobación. Revisar permisos, referencias y cambios con Jurídico y el responsable de inteligencia deportiva del club."),
- ("Formación", "¿Puede repetir la tarea otro equipo?", "Pedir el mismo entregable a un usuario nuevo y uno habitual. Observar autonomía y esfuerzo de revisión."),
- ("Valor", "¿Qué se gana después de revisar?", "Comparar tiempo, correcciones y costo por entrega. Acordar quién revisará esos indicadores cada mes.")
-]
-for i,(scope,question,action) in enumerate(checks):
-    col=i%2; row=i//2; x=LEFT+col*275; top=176+row*135
-    rule(x,top,x+253)
-    label(x,top+9,scope,10.1,"Bold",MUTED)
-    para(x,top+29,251,question,19.2,22.1,"Display",MIDNIGHT)
-    para(x,top+61,247,action,10.9,15.3)
-box(LEFT,592,RIGHT-LEFT,138,FAINT)
-label(LEFT+16,606,"Finalidad, consentimiento y acceso de terceros",21,"Display",MIDNIGHT)
-end=para(LEFT+16,638,RIGHT-LEFT-32,"En julio de 2026, la Secretaría Anticorrupción y Buen Gobierno anunció una sanción por el tratamiento de datos personales en FAN ID, un proyecto distinto de Fan Engagement. Para cada piloto, verificar con Jurídico la finalidad, la evidencia de consentimiento cuando corresponda y qué proveedores pueden acceder a los datos.",10.7,14.7)
-cite(LEFT+16,end+4,["fanid","fan"])
-finish()
-
-# Plan
-page_base(5, "Incorporación al trabajo diario")
-page_heading("Una decisión en 90 días", "Comparar una nota de jugada elaborada con el flujo actual del CITEC y otra con la repetición por eventos. El analista valida la evidencia y el cuerpo técnico decide cómo utilizarla.")
-steps=[
- ("1 a 30", "Medir la entrega actual", "CITEC y analistas de selecciones", "Cronometrar desde la selección del pase hasta la aprobación de la nota. Comprobar permisos y herramientas. Si el CITEC ya cubre la tarea, adoptar esa función y cerrar el piloto."),
- ("31 a 60", "Contrastar 20 secuencias", "Dos analistas de selecciones y CITEC", "Alternar analistas y métodos. Incluir cinco destinos hipotéticos de pase. Cotejar con video, reloj y evento. Ante una discrepancia, devolver la nota al analista."),
- ("61 a 90", "Decidir sobre la incorporación", "Dirección deportiva y responsable de análisis", "Repetir con otro analista. Contar tiempo de revisión, correcciones y costo por nota aceptada. Con los resultados, integrar con el flujo vigente, ajustar o cerrar.")
-]
-for i,(period,title,owner,action) in enumerate(steps):
-    top=169+i*115
-    rule(LEFT,top)
-    label(LEFT,top+10,"Días",9.3,"Bold",MUTED)
-    label(LEFT,top+25,period,24,"Heavy",MIDNIGHT)
-    label(137,top+9,title,23,"Display",MIDNIGHT)
-    label(137,top+40,owner,10.4,"Bold",MUTED)
-    para(137,top+58,RIGHT-137,action,10.8,15)
-box(LEFT,521,RIGHT-LEFT,203,MIDNIGHT)
-label(LEFT+18,535,"Umbrales propuestos para el piloto",23,"Display",PAPER)
-criteria=[
- ("19 de 20", "Notas aceptadas en primera revisión. El analista contrasta actores, instante y conclusión con video y evento."),
- ("5 de 5", "Destinos alternativos identificados como hipótesis. Su valor supone que el pase se completa."),
- ("30 %", "Reducción mínima de la mediana de tiempo hasta aprobar la nota, con revisión y retrabajo incluidos.")
-]
-for i,(number,text) in enumerate(criteria):
-    x=LEFT+18+i*168
-    label(x,578,number,27,"Heavy","#FFCE80")
-    para(x,618,154,text,10.4,14.8,"Body",PAPER)
-rule(LEFT+18,690,RIGHT-18,color="#557778")
-para(LEFT+18,697,RIGHT-LEFT-36,"Detener ante datos sin autorización o escenarios presentados como hechos. Ampliar con calidad sostenida y responsable asignado.",9.4,13.1,"Medium",PAPER)
-finish()
-pdf.save()
-print(OUT)
+if __name__ == "__main__":
+    main()

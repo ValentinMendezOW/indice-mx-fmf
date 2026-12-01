@@ -1,6 +1,8 @@
 (() => {
   const main = document.querySelector("#workspace");
-  const research = window.FMF_RESEARCH;
+  const mexicanCases = window.FMF_MEXICO_CASES;
+  const peerCases = window.FMF_PEER_CASES;
+  const fieldwork = window.FMF_FIELDWORK;
   const archive = window.FMFReplay;
   const stash = "fmf.studio.session.v2";
   const stations = {
@@ -41,14 +43,10 @@
         esc(title) +
         "</a>"
       : esc(title);
-  const cited = (ids) =>
-    '<div class="citations">' +
-    (ids || [])
-      .map((id) => research.sources.find((s) => s.id === id))
-      .filter(Boolean)
+  const sourceLinks = (sources) =>
+    '<div class="citations">' + sources
       .map((s) => ext(s.url, s.publisher + " · " + s.date))
-      .join(" ") +
-    "</div>";
+      .join(" ") + "</div>";
   const say = (message) => {
     clearTimeout(say.timer);
     const box = document.querySelector(".feedback");
@@ -186,89 +184,50 @@
     );
   }
   function researchPage() {
-    const peers = research.peers
-      .map(
-        (p) =>
-          "<tr><td><strong>" +
-          esc(p.country) +
-          "</strong></td><td>" +
-          esc(p.focus) +
-          "<small>" +
-          esc(p.status) +
-          "</small></td><td>" +
-          esc(p.body) +
-          " " +
-          cited(p.sources) +
-          "</td><td>" +
-          esc(p.lesson) +
-          "</td></tr>",
-      )
-      .join("");
-    const findings = research.findings
-      .map(
-        (f, i) =>
-          "<details " +
-          (!i ? "open" : "") +
-          "><summary>" +
-          esc(f.title) +
-          "</summary><p>" +
-          esc(f.body) +
-          "</p><p><strong>Para validar con la FMF</strong> · " +
-          esc(f.question) +
-          "</p>" +
-          cited(f.sources) +
-          "</details>",
-      )
-      .join("");
-    const checks = research.dimensions
-      .map(
-        (d) =>
-          "<tr><td><strong>" +
-          esc(d.name) +
-          "</strong></td><td>" +
-          esc(d.signal) +
-          cited(d.sources) +
-          "</td><td>" +
-          esc(d.verify) +
-          "</td></tr>",
-      )
-      .join("");
-    const roadmap = research.roadmap
-      .map(
-        (r) =>
-          "<details><summary>" +
-          esc(r.period) +
-          " · " +
-          esc(r.title) +
-          "</summary><p>Responsable propuesto · " +
-          esc(r.owner) +
-          "</p><p>" +
-          esc(r.action) +
-          "</p><p>" +
-          esc(r.gate) +
-          "</p></details>",
-      )
-      .join("");
-    return (
-      '<article class="reading"><div class="report-head"><h1>Diagnóstico de IA</h1><button class="shell-btn" data-action="brief">' +
-      icon("download") +
-      'Informe en PDF</button></div><p class="read-intro">' +
-      esc(research.takeaway) +
-      "</p><h2>Evidencia de la FMF</h2>" +
-      findings +
-      "<h2>Referentes internacionales</h2><p>" +
-      esc(research.method) +
-      '</p><table class="peer-table"><thead><tr><th>Federación</th><th>Proceso</th><th>Qué documenta la fuente</th><th>Qué medir en México</th></tr></thead><tbody>' +
-      peers +
-      '</tbody></table><h2>Evaluación interna</h2><table class="peer-table"><thead><tr><th>Dimensión</th><th>Indicio público</th><th>Prueba propuesta</th></tr></thead><tbody>' +
-      checks +
-      "</tbody></table><h2>Plan propuesto de 90 días</h2>" +
-      roadmap +
-      '<p class="guide-note">El estudio permite guardar las decisiones de la sesión y discutir qué piloto ofrece una mejora medible para la Federación.</p></article>'
-    );
+    const stages = ["Propósito", "Acceso", "Uso documentado", "Impacto medido"];
+    const paragraph = (label, text) =>
+      `<p><strong>${esc(label)}</strong> · ${esc(text)}</p>`;
+    const caseList = (cases, showCountry) => cases.map((c) => `
+      <details><summary>${showCountry ? esc(c.country) + " · " : ""}${esc(c.title)}</summary>
+        <p><strong>${esc(c.actor)}</strong> · ${esc(c.when)} · ${esc(stages[c.stage - 1])}</p>
+        <p>${esc(c.finding)}</p>
+        ${paragraph("Alcance", c.boundary)}
+        ${paragraph("Evidencia a solicitar", c.request)}
+        ${paragraph("Qué medir", c.kpi)}
+        ${sourceLinks(c.sources)}
+      </details>`).join("");
+    const dimensions = fieldwork.dimensions.map((d) => `
+      <details><summary>${esc(d.title)}</summary>
+        <p><strong>${esc(d.question)}</strong></p><p>${esc(d.owner)}</p>
+        ${paragraph("Evidencia", d.artifact)}
+        ${paragraph("Prueba", d.test)}
+        ${paragraph("Medida", d.metric)}
+        ${paragraph("Decisión", d.decision)}
+      </details>`).join("");
+    const pilots = fieldwork.pilots.map((p) => `
+      <details><summary>${esc(p.title)}</summary>
+        <p><strong>${esc(p.owner)}</strong> · ${esc(p.value)}</p>
+        <p>${esc(p.baseline)}</p><p>${esc(p.test)}</p><p>${esc(p.gate)}</p>
+        ${paragraph("Control antes de ampliar", p.control)}
+      </details>`).join("");
+    return `<article class="reading"><div class="report-head"><h1>Diagnóstico de IA de la FMF</h1>
+      <button type="button" class="shell-btn" data-action="brief">${icon("download")}Informe en PDF</button></div>
+      <p class="read-intro">El CITEC conecta a clubes y selecciones. La próxima inversión depende de qué herramientas se usan en el trabajo cotidiano y qué cuesta obtener una mejora comprobable.</p>
+      <p><time datetime="2026-12-01">1 de diciembre de 2026</time> · ${mexicanCases.length} casos mexicanos · ${new Set(peerCases.map((c) => c.country)).size} federaciones de referencia</p>
+      <h2>Evidencia en México</h2>
+      <p>Cada ficha identifica al responsable, la fuente y el hito que acredita. Un anuncio establece propósito. Un contrato o herramienta disponible establece acceso. Para acreditar uso se pide evidencia de trabajo realizado, y para acreditar impacto se necesita una línea base comparable.</p>
+      ${caseList(mexicanCases, false)}
+      <h2>Referentes internacionales</h2>
+      <p>Los procesos se comparan por la decisión que permiten tomar, el alcance de la evidencia y la métrica que la FMF puede probar.</p>${caseList(peerCases, true)}
+      <h2>Evaluación interna</h2><p>Revisar una entrega reciente con quien la produce y con quien toma la decisión.</p>${dimensions}
+      ${sourceLinks(fieldwork.references)}
+      <h2>Decisiones a 90 días</h2><p>Elegir un piloto con un responsable, una comparación viable y derechos confirmados.</p>${pilots}
+    </article>`;
   }
   function sourcePage() {
-    const src = research.sources
+    const sources = [...mexicanCases, ...peerCases].flatMap((c) => c.sources).concat(fieldwork.references);
+    const unique = new Map(sources.map((s) => [s.url.split("#")[0], s]));
+    const src = [...unique.values()]
       .map(
         (s) =>
           "<li>" +
