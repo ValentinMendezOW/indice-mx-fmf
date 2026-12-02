@@ -121,24 +121,22 @@
         t("Guardado en esta sesión.","Saved to this notebook.");
     }
   };
-  let cleanup = null,
-    current = null;
+  let cleanup = null;
   function navigate(languageChange = false) {
     const [name, arg] = (location.hash.slice(1) || "federacion").split("/");
     const key = routes.includes(name) ? name : "federacion";
-    if (!languageChange && current === key + "/" + (arg || "")) return;
     if (cleanup) cleanup();
     room.innerHTML = "";
     delete room.ligaEvidence;
     delete room.dataset.diagnosticPanel;
-    current = key + "/" + (arg || "");
+    delete room.dataset.sectionLabel;
     const desc = (i18n.lang === "en" ? descriptionsEn : descriptions)[key];
     head.innerHTML = desc
       ? '<div class="page-head"><h1>' + desc[0] + '</h1><p>' + desc[1] + '</p></div>'
       : "";
     const module = window.LigaModules?.[key];
     cleanup = module?.(room, arg, {languageChange}) || null;
-    window.IndiceNavigation.select(key, room.dataset.diagnosticPanel);
+    window.IndiceNavigation.select(key, room.dataset.diagnosticPanel, room.dataset.sectionLabel);
     document.querySelector(".capture-row").hidden = !room.ligaEvidence;
     document.querySelector("#capture-status").textContent = "";
     const capability = {pulse:"pulse", race:"race", performance:"performance", archive:"territory", commercial:"sponsorship"}[key];

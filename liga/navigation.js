@@ -57,13 +57,14 @@
     list.innerHTML = groups.map(group => `<section><h2>${t(...group.name)}</h2><div>${group.pages.map(link).join('')}</div></section>`).join('');
     nav.setAttribute('aria-label', t('Navegación principal', 'Main navigation'));
   }
-  function select(route, panel) {
+  function select(route, panel, nestedLabel) {
     const path = route === 'evidence' && panel && panel !== 'mexico' ? 'evidence/' + panel : route;
     const group = groups.find(group => group.pages.some(([key]) => key === path));
     const [key, es, en] = group.pages.find(([key]) => key === path);
-    document.title = t(es, en) + ' (Índice MX)';
+    const label = nestedLabel || t(es, en);
+    document.title = label + ' (Índice MX)';
     nav.querySelector('#section-group').textContent = t(...group.name);
-    nav.querySelector('#section-name').textContent = t(es, en);
+    nav.querySelector('#section-name').textContent = label;
     if (displayedGroup !== group) {
       rail.hidden = group === groups[0];
       sectionLinks.innerHTML = rail.hidden ? '' : group.pages.map(link).join('');

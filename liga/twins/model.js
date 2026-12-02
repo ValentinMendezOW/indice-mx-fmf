@@ -199,61 +199,108 @@
     const quantile = q => values[Math.floor((values.length - 1) * q)];
     return {mean, p10: quantile(.1), p50: quantile(.5), p90: quantile(.9)};
   }
-  function simulate({dataset, a, b, minute = 60, metric, seed = 42, draws = 4000} = {}) {
-    const data = dataFor(dataset);
-    if (!data?.players) return {ok: false, reason: 'dataset'};
-    const first = data.players.find(player => same(player.id, a)), second = data.players.find(player => same(player.id, b));
-    if (!first || !second) return {ok: false, reason: 'player'};
-    if (dataset === 'club' && first.squad !== second.squad) return {ok: false, reason: 'squad'};
-    if ((first.role === 'GK') !== (second.role === 'GK')) return {ok: false, reason: 'role'};
-    if (!metrics(dataset, first.role).some(candidate => candidate.id === metric)) return {ok: false, reason: 'metric'};
-    if (!Number.isFinite(minute) || minute < 0 || minute > 90 || !Number.isInteger(draws) || draws < 100 || draws > 20000 || !Number.isInteger(seed))
-      return {ok: false, reason: 'input'};
-    const identical = same(first.id, second.id);
-    const modelA = fit(dataset, data, first, metric), modelB = identical ? modelA : fit(dataset, data, second, metric);
-    if (!modelA || !modelB) return {ok: false, reason: dataset === 'club' ? 'coverage' : 'prior'};
-    const variance = extraVariance(dataset, data, metric, null, first.squad);
-    // Independent streams keep the baseline distribution identical when a user moves
-    // the substitution minute or chooses a different replacement with the same seed.
-    const rateStreamA = generator(seed ^ 0x65D31A09), rateStreamB = generator(seed ^ 0xD8A4C257);
-    const countStreamA = generator(seed ^ 0x460E785F), countStreamB = generator(seed ^ 0xB912F043);
-    const timeStreamA = generator(seed ^ 0x368F10CD), timeStreamB = generator(seed ^ 0xA73059ED);
+  // One full-match process per player, sharing a single sampled fixture intensity.
+  // Thinning by the scheduled time window keeps event counts from different stints disjoint.
+  const streamSeeds = [
+    [0x65D31A09, 0x460E785F, 0x368F10CD],
+    [0xD8A4C257, 0xB912F043, 0xA73059ED],
+    [0xC13FA9A9, 0x91E10DA5, 0x9E3779B9],
+  ];
+  function project(models, starts, variance, seed, draws) {
+    const streams = models.map((_, i) => streamSeeds[i].map(salt => generator(seed ^ salt)));
     const tempoStream = generator(seed ^ 0x8954FABC);
+    const ends = starts.map((_, i) => starts[i + 1] ?? 90);
+    const lower = starts.map(m => m / 90), upper = ends.map(m => m / 90);
     const original = [], changed = [], difference = [], expectedDifference = [], counts = new Map();
-    const fraction = minute / 90;
-    // Conditional on a homogeneous Poisson total, event times are uniform over the match.
-    // Both plans share the starter's identical events until the selected substitution minute.
+    const hasChange = models.length > 1 && starts[1] < 90;
     for (let i = 0; i < draws; i++) {
-      const rateA = drawRate(modelA, rateStreamA), rateB = identical ? rateA : drawRate(modelB, rateStreamB);
+      const rates = models.map((model, j) => drawRate(model, streams[j][0]));
       const tempo = drawTempo(variance, tempoStream);
-      const baseline = poisson(rateA * tempo, countStreamA);
-      let rotation = baseline;
-      if (!identical && fraction !== 1) {
-        const replacementTotal = poisson(rateB * tempo, countStreamB);
+      const baseline = poisson(rates[0] * tempo, streams[0][1]);
+      let rotation = baseline, expectedChange = 0;
+      if (hasChange) {
         rotation = 0;
-        for (let j = 0; j < baseline; j++) rotation += Number(timeStreamA() < fraction);
-        for (let j = 0; j < replacementTotal; j++) rotation += Number(timeStreamB() >= fraction);
+        for (let j = 0; j < models.length; j++) {
+          const span = upper[j] - lower[j];
+          if (span === 0) continue;
+          const fullMatch = j === 0 ? baseline : poisson(rates[j] * tempo, streams[j][1]);
+          expectedChange += (rates[j] - rates[0]) * span;
+          for (let n = 0; n < fullMatch; n++) {
+            const when = streams[j][2]();
+            if (when >= lower[j] && when < upper[j]) rotation++;
+          }
+        }
       }
       original.push(baseline); changed.push(rotation); difference.push(rotation - baseline);
-      expectedDifference.push(fraction === 1 ? 0 : (rateB - rateA) * (1 - fraction));
+      expectedDifference.push(expectedChange);
       if (!counts.has(baseline)) counts.set(baseline, [0, 0]);
       if (!counts.has(rotation)) counts.set(rotation, [0, 0]);
       counts.get(baseline)[0]++; counts.get(rotation)[1]++;
     }
-    const impact = fraction === 1 ? 0 : (modelB.mean - modelA.mean) * (1 - fraction);
-    const distribution = [...counts.entries()].sort((a, b) => a[0] - b[0]).map(([value, [v1, v2]]) => ({value, baseline: v1 / draws, rotation: v2 / draws}));
-    const trace = [...new Set([0, 15, 30, 45, 60, 75, 90, minute])].sort((a,b) => a-b).map(time => ({
-      minute: time, baseline: modelA.mean * time / 90,
-      rotation: (modelA.mean * Math.min(time, minute) + modelB.mean * Math.max(time - minute, 0)) / 90,
+    const baseMean = models[0].mean;
+    const impact = models.reduce((sum, m, i) => sum + (m.mean - baseMean) * (upper[i] - lower[i]), 0);
+    const trace = [...new Set([0, 15, 30, 45, 60, 75, 90, ...starts])].sort((a,b) => a-b).map(time => ({
+      minute: time, baseline: baseMean * time / 90,
+      rotation: models.reduce((sum, m, i) => sum + m.mean * Math.max(0, Math.min(time, ends[i]) - starts[i]), 0) / 90,
     }));
+    const distribution = [...counts.entries()].sort((a,b) => a[0] - b[0])
+      .map(([value, [v1, v2]]) => ({value, baseline: v1 / draws, rotation: v2 / draws}));
     return {
-      ok: true, draws, minute, metric, seed, distribution, trace,
-      baseline: summarize(original, modelA.mean), rotation: summarize(changed, modelA.mean + impact),
+      draws, seed, distribution, trace,
+      baseline: summarize(original, baseMean), rotation: summarize(changed, baseMean + impact),
       delta: summarize(difference, impact), estimateDelta: summarize(expectedDifference, impact),
-      rates: {a: modelA.mean, b: modelB.mean}, priorOnly: {a: modelA.priorOnly, b: modelB.priorOnly},
-      coveredMinutes: {a: modelA.minutes, b: modelB.minutes},
-      assumptions: {priorMinutes: PRIOR_MINUTES, priorAttempts: PRIOR_ATTEMPTS, extraVariance: variance, roleSource: {a: modelA.source, b: modelB.source}},
     };
+  }
+  function simulateStints({dataset, a, entries, metric, seed, draws}) {
+    const data = dataFor(dataset);
+    if (!data?.players) return {ok: false, reason: 'dataset'};
+    const ids = [a, ...entries.map(stage => stage.player)];
+    const players = ids.map(id => data.players.find(player => same(player.id, id)));
+    if (players.some(p => !p)) return {ok: false, reason: 'player'};
+    const first = players[0];
+    if (dataset === 'club' && players.some(p => p.squad !== first.squad)) return {ok: false, reason: 'squad'};
+    if (players.some(p => (p.role === 'GK') !== (first.role === 'GK'))) return {ok: false, reason: 'role'};
+    if (!metrics(dataset, first.role).some(candidate => candidate.id === metric)) return {ok: false, reason: 'metric'};
+    if (!Number.isInteger(draws) || draws < 100 || draws > 20000 || !Number.isInteger(seed)) return {ok: false, reason: 'input'};
+    const starts = [0, ...entries.map(stage => stage.minute)];
+    if (starts.some(m => !Number.isFinite(m) || m < 0 || m > 90)) return {ok: false, reason: 'input'};
+    const identical = players.length === 2 && same(first.id, players[1].id);
+    const models = (identical ? [first] : players).map(player => fit(dataset, data, player, metric));
+    if (models.some(m => !m)) return {ok: false, reason: dataset === 'club' ? 'coverage' : 'prior'};
+    const variance = extraVariance(dataset, data, metric, null, first.squad);
+    const output = project(models, identical ? [0] : starts, variance, seed, draws);
+    if (identical && !output.trace.some(row => row.minute === starts[1])) {
+      const mean = models[0].mean * starts[1] / 90;
+      output.trace.push({minute: starts[1], baseline: mean, rotation: mean});
+      output.trace.sort((a,b) => a.minute-b.minute);
+    }
+    const stages = players.map((p, i) => {
+      const model = models[identical ? 0 : i];
+      const start = starts[i], end = starts[i+1] ?? 90;
+      return {
+        id: p.id, start, end, minutes: end-start, rate: model.mean, priorOnly: model.priorOnly,
+        observedMinutes: model.minutes, roleSource: model.source,
+      };
+    });
+    const assumptions = {priorMinutes: PRIOR_MINUTES, priorAttempts: PRIOR_ATTEMPTS, extraVariance: variance};
+    return {ok: true, metric, ...output, stages, assumptions};
+  }
+  function simulate({dataset, a, b, minute = 60, metric, seed = 42, draws = 4000} = {}) {
+    const result = simulateStints({dataset, a, entries: [{player:b, minute}], metric, seed, draws});
+    if (!result.ok) return result;
+    const {stages: [first, second], assumptions, ...output} = result;
+    return {
+      ...output, minute, rates: {a:first.rate, b:second.rate},
+      priorOnly: {a:first.priorOnly, b:second.priorOnly},
+      coveredMinutes: {a:first.observedMinutes, b:second.observedMinutes},
+      assumptions: {...assumptions, roleSource: {a:first.roleSource, b:second.roleSource}},
+    };
+  }
+  function simulateRotation({dataset, a, stages, metric, seed = 42, draws = 4000} = {}) {
+    if (!Array.isArray(stages) || stages.length !== 2 || stages.some(s => !s)) return {ok:false, reason:'stages'};
+    if (!(stages[0].minute < stages[1].minute)) return {ok:false, reason:'order'};
+    if (new Set([a, ...stages.map(s => s.player)].map(String)).size !== 3) return {ok:false, reason:'duplicate'};
+    return simulateStints({dataset, a, entries:stages, metric, seed, draws});
   }
   function aggregate({dataset, role, squad} = {}) {
     const data = dataFor(dataset);
@@ -325,5 +372,5 @@
     cache.set(squad, result);
     return result;
   }
-  window.FMFTwinModel = {metrics, simulate, aggregate, validation};
+  window.FMFTwinModel = {metrics, simulate, simulateRotation, aggregate, validation};
 })();

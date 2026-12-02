@@ -14,6 +14,8 @@ Open [the standalone FMF observatory](output/Observatorio-Liga-MX.html) in a bro
 
 Open **Gemelos digitales** in the federation menu. Start with Edson Álvarez in Mexico’s 2026 World Cup squad. Filter his passing network by opponent, switch between passes sent and received, or select a teammate. In the substitution simulator, choose the incoming player, the minute and the metric. The two distributions compare one shared position over 90 minutes. The percentage below the chart is the simulated chance of reaching the count you specify.
 
+**Explorar red de jugadores** opens a separate squad workspace. Search the starter and replacements by name, shirt number or position. Compare up to four alternatives at the same substitution minute, or choose a second change to simulate three consecutive players occupying one position. They share one match-intensity draw and exactly 90 minutes. Solid edges use identified FIFA passes in 2026 and documented appearances in the same fixture for the other cohorts. Dashed edges show proposed rotations. The full-squad explorer exposes each player's observed links, including goalkeepers and unused reserves. A scenario link restores the squad, players, metric, substitution times and graph layer.
+
 Select the 2018 World Cup for a replay of actual player events. Select Guadalajara or Tapatío for regular-season appearance timelines and same-competition goal scenarios. Seven players appeared on matchday lists for both clubs. The comparison links their records by league player ID. For any cohort, **Partido a partido** opens the match ledger, and **Validación y fuentes** includes out-of-sample results, source reports and an export of the scenario. The cohort snapshot contains observations from those competitions. It needs new source data to reflect subsequent matches.
 
 The simulation uses partial pooling by position, seeded paired draws, and match-level variation. The evidence and reference populations stay within the edition under review. Participation minutes from FIFA include stoppage time. The 2018 and club series use regulation-minute exposure. The holdout evaluates actions given actual playing time. It does not test prospective selection, lineup interactions or medical outcomes.
@@ -25,6 +27,7 @@ python3 liga/twins/prepare_events.py
 python3 liga/twins/prepare_fifa.py
 uv run liga/twins/prepare_club.py
 node liga/twins/audit_model.cjs
+node liga/twins/audit_graph.cjs
 python3 tools/empaquetar_liga.py
 ```
 

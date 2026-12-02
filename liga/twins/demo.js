@@ -65,35 +65,76 @@
   const subApps = (p) =>
     p.subApps ??
     (p.apps == null || p.starts == null ? null : p.apps - p.starts);
-  const magnitude = value => {
+  const magnitude = (value) => {
     const n = Math.abs(value);
-    if (n > 0 && n < .001) return "<" + fmt(.001,3);
-    return fmt(n,n < .1 ? 3 : n < 1 ? 2 : 1);
+    if (n > 0 && n < 0.001) return "<" + fmt(0.001, 3);
+    return fmt(n, n < 0.1 ? 3 : n < 1 ? 2 : 1);
   };
-  const signed = value => (value > 0 ? "+" : value < 0 ? "−" : "") + magnitude(value);
+  const signed = (value) =>
+    (value > 0 ? "+" : value < 0 ? "−" : "") + magnitude(value);
+  const profileHash = (pool, id) =>
+    "#gemelos/" + pool + ":" + encodeURIComponent(id);
+  const graphHash = (pool, id) =>
+    "#gemelos/red-" + pool + "-" + encodeURIComponent(id);
+  const graphStates = new Map();
   let remembered = null;
+  let requestedPair = null;
+  let incomingGraphScenario = null;
   window.LigaModules.gemelos = (room, arg, options = {}) => {
-    const [deepPool, deepId] = String(arg || "").split(":");
-    let s =
-      options.languageChange && remembered
-        ? { ...remembered }
-        : {
-            pool: ids.includes(deepPool) ? deepPool : "fifa",
-            a: deepId || null,
-            b: null,
-            minute: 60,
-            metric: null,
-            goal: null,
-            match: "",
-            incoming: false,
-            event: 0,
-            tab: "roster",
-            filter: "all",
-            query: "",
-            sort: "minutes",
-            visual: "distribution",
-            mobile: "observed",
-          };
+    const route = String(arg || "");
+    const [section, ...settings] = route.split("~");
+    const graphRoute =
+      /^red(?:-(fifa|events|chivas|tapatio)-([A-Za-z0-9_-]+))?$/.exec(section);
+    const inGraph = Boolean(graphRoute);
+    const [deepPool, deepId] = inGraph ? graphRoute.slice(1) : route.split(":");
+    const pair =
+      !inGraph &&
+      requestedPair &&
+      requestedPair.pool === deepPool &&
+      same(requestedPair.starter, deepId)
+        ? requestedPair
+        : null;
+    requestedPair = null;
+    const previous =
+      remembered &&
+      (options.languageChange ||
+        (deepPool === remembered.pool && same(deepId, remembered.a)))
+        ? remembered
+        : null;
+    let s = previous
+      ? { ...previous }
+      : {
+          pool: ids.includes(deepPool) ? deepPool : "fifa",
+          a: deepId || null,
+          b: null,
+          minute: 60,
+          metric: null,
+          goal: null,
+          match: "",
+          incoming: false,
+          event: 0,
+          tab: "roster",
+          filter: "all",
+          query: "",
+          sort: "minutes",
+          visual: "distribution",
+          expandedForecast: false,
+          mobile: "observed",
+        };
+    if (pair)
+      Object.assign(s, {
+        b: pair.replacement,
+        minute: pair.minute,
+        metric: pair.metric,
+        goal: null,
+        mobile: "simulation",
+        tab: "roster",
+      });
+    let sharedScenario = inGraph
+      ? window.FMFTwinGraphLink.decode(deepPool, deepId, settings)
+      : null;
+    let keepScenarioInUrl = Boolean(sharedScenario);
+    let graph = null;
     let timer = null,
       result = null,
       validationCache = new Map();
@@ -165,7 +206,21 @@
             ...matches().flatMap((m) => [m.url, m.reportUrl]),
           ].filter(Boolean);
     function shell() {
-      room.innerHTML = `<article class="tw"><header class="tw-title"><div><h1>${t("Gemelos digitales de jugadores", "Player digital twins")}</h1><p>${t("Elige un jugador, examina sus partidos y prueba quién podría relevarlo.", "Choose a player, inspect their matches and test a substitution.")}</p></div><label>${t("Plantel y competición", "Squad and competition")}<select data-pool>${ids.map((id) => opt(id, label(id), s.pool)).join("")}</select></label></header>
+      const title = inGraph
+        ? t("Red de jugadores", "Player network")
+        : t("Gemelos digitales de jugadores", "Player digital twins");
+      const icon = inGraph
+        ? '<path d="m12 5-7 7 7 7m-7-7h15"/>'
+        : '<path d="M6 12 18 5M6 12l12 7"/><circle cx="4" cy="12" r="2.4"/><circle cx="19" cy="4" r="2.4"/><circle cx="19" cy="20" r="2.4"/>';
+      const viewLink = inGraph
+        ? profileHash(s.pool, s.a)
+        : graphHash(s.pool, s.a);
+      const header = `<header class="tw-title tw-workspace-title"><div><h1>${title}</h1></div><div class="tw-title-actions"><label>${t("Plantel y competición", "Squad and competition")}<select data-pool>${ids.map((id) => opt(id, label(id), s.pool)).join("")}</select></label><a class="tw-view-link" href="${viewLink}" data-workspace-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${icon}</svg>${inGraph ? t("Volver al perfil", "Back to profile") : t("Explorar red de jugadores", "Explore player network")}</a></div></header>`;
+      if (inGraph) {
+        room.innerHTML = `<article class="tw">${header}<section class="tw-graph-host" data-graph-host></section></article>`;
+        return;
+      }
+      room.innerHTML = `<article class="tw">${header}
         <div class="tw-mobile-views" role="group" aria-label="${t("Vista del jugador", "Player view")}"><button type="button" data-mobile="observed">${t("Perfil observado", "Observed profile")}</button><button type="button" data-mobile="simulation">${t("Simular relevo", "Simulate substitution")}</button></div><div class="tw-workbench" data-pane="${s.mobile}"><section class="tw-observed"><div data-identity></div><div data-viz></div></section><section class="tw-simulation" data-simulation></section></div>
         <section class="tw-register"><div class="tw-tabs" role="group" aria-label="${t("Registros y método", "Records and method")}">${["roster", "logs", "methods"].map((id) => `<button type="button" data-tab="${id}">${tabName(id)}</button>`).join("")}</div><div data-audit></div></section></article>`;
     }
@@ -178,17 +233,14 @@
         );
     }
     function identity() {
-      const p = A(),
-        all = players()
-          .slice()
-          .sort((a, b) => a.name.localeCompare(b.name, "es"));
+      const p = A();
       const counterpart = club(s.pool)
         ? data(s.pool).players.find(
             (q) => q.squad !== s.pool && q.leagueId === p.leagueId,
           )
         : null;
       room.querySelector("[data-identity]").innerHTML =
-        `<div class="tw-name"><div class="tw-shirt" aria-hidden="true">${esc(shirt(p) ?? "—")}</div><div><label for="tw-active">${roleName(p.role)}${club(s.pool) && p.nationality ? ", " + esc(p.nationality === "México" ? t("México", "Mexico") : p.nationality) : ""}</label><select id="tw-active" title="${esc(p.fullName || p.name)}" aria-label="${t("Jugador observado", "Observed player")}" data-a>${all.map((v) => opt(v.id, v.name, p.id)).join("")}</select></div></div>
+        `<div class="tw-name"><div class="tw-shirt" aria-hidden="true">${esc(shirt(p) ?? "—")}</div><div><span class="tw-identity-role">${roleName(p.role)}${club(s.pool) && p.nationality ? ", " + esc(p.nationality === "México" ? t("México", "Mexico") : p.nationality) : ""}</span><h2 class="tw-identity-name" title="${esc(p.fullName || p.name)}">${esc(p.name)}</h2></div><button id="tw-active" type="button" data-a value="${esc(p.id)}" class="tw-choose-player" aria-haspopup="dialog" aria-expanded="false" aria-label="${t("Cambiar jugador observado", "Change observed player")}" title="${t("Cambiar jugador", "Change player")}">${window.FMFTwinPicker.icon("switch")}<span class="tw-picker-long">${t("Cambiar jugador", "Change player")}</span><span class="tw-picker-short">${t("Cambiar", "Change")}</span></button></div>
         <dl class="tw-profile-stats">${[
           [fmt(p.minutes), t("minutos", "minutes")],
           [fmt(p.starts), t("titularidades", "starts")],
@@ -287,10 +339,9 @@
         });
       if (s.goal == null && result.ok)
         s.goal = Math.max(1, Math.round(result.baseline.mean));
-      const candidates = choices(a);
       room.querySelector("[data-simulation]").innerHTML =
         `<div class="tw-sim-title"><h2>${t("Simular un relevo", "Simulate a substitution")}</h2><span>${t("90 minutos", "90 minutes")}</span></div>
-        <div class="tw-inputs"><label>${t("Entra de cambio", "Player coming on")}<select data-b>${candidates.map((p) => opt(p.id, p.name, b.id)).join("")}</select></label><label>${t("Indicador", "Metric")}<select data-metric>${ms.map((m) => opt(m.id, t(m.es, m.en), s.metric)).join("")}</select></label></div>
+        <div class="tw-inputs"><div class="tw-incoming-field"><label for="tw-incoming">${t("Entra de cambio", "Player coming on")}</label><button id="tw-incoming" type="button" data-b value="${esc(b.id)}" class="tw-incoming-player" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(t("Elegir relevo, ", "Choose replacement, ") + b.name)}"><span>${esc(b.name)}</span>${window.FMFTwinPicker.icon("chevron")}</button></div><label>${t("Indicador", "Metric")}<select data-metric>${ms.map((m) => opt(m.id, t(m.es, m.en), s.metric)).join("")}</select></label></div>
         <div class="tw-minute"><label for="tw-minute">${t("Minuto del cambio", "Substitution minute")}</label><output for="tw-minute">${s.minute}′</output><input type="range" min="0" max="90" step="1" id="tw-minute" data-minute value="${s.minute}" style="--split:${(s.minute / 90) * 100}%"></div>
         <div class="tw-intervals"></div><div class="tw-result"></div>`;
       paintEstimate();
@@ -309,8 +360,8 @@
           r.distribution
             .filter((d) => d.value >= s.goal)
             .reduce((sum, b) => sum + b[key], 0);
-      host.innerHTML = `<div class="tw-forecast"><div class="tw-forecast-line"><span>${t("Sin cambio", "No substitution")}</span><strong>${magnitude(r.baseline.mean)}</strong><span>${fmt(r.baseline.p10)}–${fmt(r.baseline.p90)}</span></div><div class="tw-forecast-line rotation"><span>${t("Con relevo", "With substitution")}</span><strong>${magnitude(r.rotation.mean)}</strong><span>${fmt(r.rotation.p10)}–${fmt(r.rotation.p90)}</span></div></div>
-        <p class="tw-caption">${esc(metricName())}. ${t("Media y rango central del 80% en 4,000 partidos simulados. Se cuenta solo el puesto compartido por ambos jugadores.", "Mean and middle 80% across 4,000 simulated matches. Counts cover the position shared by the two players.")}</p>
+      host.innerHTML = `<div class="tw-forecast"><div class="tw-forecast-labels"><span>${esc(metricName())}</span><span>${t("Media", "Mean")}</span><span>${t("Rango del 80%", "80% range")}</span></div><div class="tw-forecast-line"><span>${t("Sin cambio", "No substitution")}</span><strong>${magnitude(r.baseline.mean)}</strong><span>${fmt(r.baseline.p10)}–${fmt(r.baseline.p90)}</span></div><div class="tw-forecast-line rotation"><span>${t("Con relevo", "With substitution")}</span><strong>${magnitude(r.rotation.mean)}</strong><span>${fmt(r.rotation.p10)}–${fmt(r.rotation.p90)}</span></div></div>
+        <p class="tw-caption">${t("4,000 simulaciones del puesto que comparten ambos jugadores.", "4,000 simulations of the position shared by both players.")}</p>
         <div class="tw-chart-modes" role="group" aria-label="${t("Gráfica del escenario", "Scenario chart")}">${[
           ["distribution", t("Distribución", "Distribution")],
           ["trajectory", t("Acumulado", "Cumulative total")],
@@ -321,8 +372,8 @@
           )
           .join(
             "",
-          )}</div><div class="tw-hist">${s.visual === "trajectory" ? V.trajectory(r) : V.histogram(r)}</div><div class="tw-prob"><label>${t("Meta del puesto", "Target count")}<input data-goal type="number" min="1" max="9999" step="1" value="${s.goal}"></label><div><b data-probability>${fmt(prob("baseline"), 1)}% → ${fmt(prob("rotation"), 1)}%</b><span>${t("probabilidad de alcanzar la meta, sin cambio y con relevo", "chance of meeting the target, before and after")}</span></div></div>
-        <p class="tw-effect">${t("Diferencia esperada", "Expected difference")} <b>${signed(r.estimateDelta.mean)}</b> (${t("intervalo del 80% para la diferencia media", "80% interval for the mean difference")} ${signed(r.estimateDelta.p10)} ${t("a", "to")} ${signed(r.estimateDelta.p90)}).</p>
+          )}</div><div class="tw-hist">${s.visual === "trajectory" ? V.trajectory(r) : V.histogram(r)}</div><details class="tw-forecast-detail" ${s.expandedForecast ? "open" : ""}><summary>${t("Probabilidad de alcanzar una meta", "Chance of reaching a target")}</summary><div class="tw-prob"><label>${t("Meta del puesto", "Target count")}<input data-goal type="number" min="1" max="9999" step="1" value="${s.goal}"></label><div><b data-probability>${fmt(prob("baseline"), 1)}% → ${fmt(prob("rotation"), 1)}%</b><span>${t("probabilidad de alcanzar la meta, sin cambio y con relevo", "chance of meeting the target, before and after")}</span></div></div>
+        <p class="tw-effect">${t("Diferencia esperada", "Expected difference")} <b>${signed(r.estimateDelta.mean)}</b> (${t("intervalo del 80% para la diferencia media", "80% interval for the mean difference")} ${signed(r.estimateDelta.p10)} ${t("a", "to")} ${signed(r.estimateDelta.p90)}).</p></details>
         ${r.priorOnly.a || r.priorOnly.b ? `<p class="tw-notice">${esc([r.priorOnly.a ? A().name : null, r.priorOnly.b ? B().name : null].filter((v, i, arr) => v && arr.indexOf(v) === i).join(", "))}. ${t("Sin minutos observados. La estimación usa la referencia de su posición.", "No observed minutes. The estimate uses the position reference.")}</p>` : ""}`;
     }
     const filterNames = {
@@ -589,10 +640,93 @@
         "text/csv;charset=utf-8",
       );
     }
+    function mountGraph() {
+      const pool = s.pool;
+      let state = sharedScenario || graphStates.get(graphHash(pool, s.a));
+      sharedScenario = null;
+      if (
+        incomingGraphScenario &&
+        pool === incomingGraphScenario.pool &&
+        same(s.a, incomingGraphScenario.a)
+      ) {
+        const pick = incomingGraphScenario;
+        const eligible = window.FMFTwinGraphModel.candidates(pool, s.a);
+        if (eligible.some((p) => same(p.id, pick.b))) {
+          const previousCandidates =
+            state?.candidates ||
+            window.FMFTwinGraphModel.suggest(pool, s.a, 3).map((p) => p.id);
+          const candidates = [
+            pick.b,
+            ...previousCandidates.filter((id) => !same(id, pick.b)),
+          ].slice(0, 4);
+          const chain = Boolean(
+            state?.chain &&
+              same(state.selected, pick.b) &&
+              state.minute === pick.minute,
+          );
+          state = {
+            ...state,
+            pool,
+            anchor: s.a,
+            candidates,
+            selected: pick.b,
+            minute: pick.minute,
+            metric: pick.metric,
+            chain,
+          };
+        } else if (state)
+          state = { ...state, minute: pick.minute, metric: pick.metric };
+      }
+      incomingGraphScenario = null;
+      room.dataset.sectionLabel = t("Red de jugadores", "Player network");
+      graph = window.FMFTwinGraph.mount(
+        room.querySelector("[data-graph-host]"),
+        {
+          pool,
+          anchor: s.a,
+          minute: s.minute,
+          metric: s.metric,
+          state,
+          shareUrl: window.FMFTwinGraphLink.shareUrl,
+          onAnchor(id) {
+            s.a = id;
+            room.querySelector("[data-workspace-link]").href = profileHash(
+              pool,
+              id,
+            );
+            bookmark();
+          },
+          onState(snapshot) {
+            graphStates.set(graphHash(pool, snapshot.anchor), {
+              ...snapshot,
+              candidates: [...snapshot.candidates],
+            });
+            s.a = snapshot.anchor;
+            s.b = snapshot.selected;
+            s.minute = snapshot.minute;
+            s.metric = snapshot.metric;
+            remembered = { ...s };
+            if (keepScenarioInUrl) bookmark();
+          },
+          onInspect(selection) {
+            requestedPair = selection;
+            location.hash = profileHash(selection.pool, selection.starter);
+          },
+        },
+      );
+    }
     function renderAll() {
       stop();
+      if (graph) {
+        graph();
+        graph = null;
+      }
       normalize();
       shell();
+      if (inGraph) {
+        mountGraph();
+        return;
+      }
       mobilePane();
       identity();
       renderViz();
@@ -601,7 +735,11 @@
       remembered = { ...s };
     }
     function bookmark() {
-      const hash = "#gemelos/" + s.pool + ":" + encodeURIComponent(s.a);
+      const state =
+        inGraph && keepScenarioInUrl && graphStates.get(graphHash(s.pool, s.a));
+      const hash = state
+        ? window.FMFTwinGraphLink.encode(state)
+        : (inGraph ? graphHash : profileHash)(s.pool, s.a);
       if (location.hash !== hash) {
         try {
           history.replaceState(history.state, "", hash);
@@ -639,7 +777,10 @@
         renderAll();
         bookmark();
       }
-      if (el.matches("[data-a]")) switchPlayer(el.value);
+      if (el.matches("[data-a]")) {
+        switchPlayer(el.value);
+        room.querySelector("[data-a]")?.focus({ preventScroll: true });
+      }
       if (el.matches("[data-b],[data-metric]")) {
         if (el.hasAttribute("data-b")) s.b = el.value;
         else {
@@ -709,9 +850,46 @@
       remembered = { ...s };
     }
     function onClick(e) {
+      if (
+        !inGraph &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.shiftKey &&
+        !e.altKey &&
+        e.target.closest("[data-workspace-link]")
+      ) {
+        incomingGraphScenario = {
+          pool: s.pool,
+          a: s.a,
+          b: s.b,
+          minute: s.minute,
+          metric: s.metric,
+        };
+      }
       const b = e.target.closest("button");
       if (!b) return;
-      if (b.hasAttribute("data-target")) {
+      if (b.hasAttribute("data-a") || b.hasAttribute("data-b")) {
+        const observed = b.hasAttribute("data-a");
+        const playersToChoose = observed
+          ? players()
+              .slice()
+              .sort((a, b) => a.name.localeCompare(b.name, "es"))
+          : choices(A());
+        window.FMFTwinPicker.open({
+          trigger: b,
+          players: playersToChoose,
+          selectedId: observed ? s.a : s.b,
+          title: observed
+            ? t("Elegir jugador", "Choose a player")
+            : t("Elegir relevo", "Choose a replacement"),
+          competition: label(s.pool),
+          roleName,
+          onSelect(id) {
+            b.value = id;
+            b.dispatchEvent(new Event("change", { bubbles: true }));
+          },
+        });
+      } else if (b.hasAttribute("data-target")) {
         const fromTable = Boolean(b.closest("table"));
         switchPlayer(b.dataset.target);
         if (fromTable) {
@@ -767,26 +945,43 @@
       remembered = { ...s };
     }
     renderAll();
-    room.ligaEvidence = () => ({
-      title: A().name + " / " + B().name,
-      observation: result.ok
-        ? `${metricName()} (${s.minute}′), ${t("sin cambio", "no substitution")} ${magnitude(result.baseline.mean)}, ${t("con relevo", "with substitution")} ${magnitude(result.rotation.mean)}.`
-        : t("Muestra insuficiente.", "Insufficient sample."),
-      method:
-        label(s.pool) +
-        ", " +
-        t(
-          "simulación condicional para un puesto durante 90 minutos.",
-          "conditional simulation of one position for 90 minutes.",
-        ),
-      url: availableSources()[0],
-    });
+    room.ligaEvidence = () =>
+      inGraph
+        ? graph?.finding()
+        : {
+            title: A().name + " / " + B().name,
+            observation: result.ok
+              ? `${metricName()} (${s.minute}′), ${t("sin cambio", "no substitution")} ${magnitude(result.baseline.mean)}, ${t("con relevo", "with substitution")} ${magnitude(result.rotation.mean)}.`
+              : t("Muestra insuficiente.", "Insufficient sample."),
+            method:
+              label(s.pool) +
+              ", " +
+              t(
+                "simulación condicional para un puesto durante 90 minutos.",
+                "conditional simulation of one position for 90 minutes.",
+              ),
+            url: availableSources()[0],
+          };
+    function storeDisclosure(event) {
+      if (
+        event.target.matches?.(".tw-forecast-detail") &&
+        room.contains(event.target)
+      )
+        s.expandedForecast = event.target.open;
+    }
+    room.addEventListener("toggle", storeDisclosure, true);
     room.addEventListener("change", onChange);
     room.addEventListener("input", onInput);
     room.addEventListener("click", onClick);
     return () => {
+      window.FMFTwinPicker.dismiss();
+      if (graph) {
+        graph();
+        graph = null;
+      }
       stop();
       remembered = { ...s };
+      room.removeEventListener("toggle", storeDisclosure, true);
       room.removeEventListener("change", onChange);
       room.removeEventListener("input", onInput);
       room.removeEventListener("click", onClick);
