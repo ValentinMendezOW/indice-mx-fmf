@@ -10,6 +10,26 @@ Open [the standalone FMF observatory](output/Observatorio-Liga-MX.html) in a bro
 4. **Diagnóstico de IA.** Compare documented workflows, select the decision owner, then use the workshop to record evidence, assign ownership and choose a pilot. Open **Casos de inversión** to see who would own the capability, which decision it changes and what result to measure. The framework distinguishes the federation, shared operations, league and club.
 5. **Liga MX.** Open this section for worked examples of league operations, match analysis and sponsorship. Their data show how a capability works. The federation's own rights, costs and decision process establish any FMF benefit.
 
+## Player digital twins
+
+Open **Gemelos digitales** in the federation menu. Start with Edson Álvarez in Mexico’s 2026 World Cup squad. Filter his passing network by opponent, switch between passes sent and received, or select a teammate. In the substitution simulator, choose the incoming player, the minute and the metric. The two distributions compare one shared position over 90 minutes. The percentage below the chart is the simulated chance of reaching the count you specify.
+
+Select the 2018 World Cup for a replay of actual player events. Select Guadalajara or Tapatío for regular-season appearance timelines and same-competition goal scenarios. Seven players appeared on matchday lists for both clubs. The comparison links their records by league player ID. For any cohort, **Partido a partido** opens the match ledger, and **Validación y fuentes** includes out-of-sample results, source reports and an export of the scenario. The cohort snapshot contains observations from those competitions. It needs new source data to reflect subsequent matches.
+
+The simulation uses partial pooling by position, seeded paired draws, and match-level variation. The evidence and reference populations stay within the edition under review. Participation minutes from FIFA include stoppage time. The 2018 and club series use regulation-minute exposure. The holdout evaluates actions given actual playing time. It does not test prospective selection, lineup interactions or medical outcomes.
+
+To refresh the embedded observations, run the following from the repository root. The FIFA extractor needs Poppler’s `pdftotext`. The club extractor uses `uv` for its pinned Python dependency. Preserve the source caches to reproduce a snapshot offline.
+
+```sh
+python3 liga/twins/prepare_events.py
+python3 liga/twins/prepare_fifa.py
+uv run liga/twins/prepare_club.py
+node liga/twins/audit_model.cjs
+python3 tools/empaquetar_liga.py
+```
+
+The 2026 national-team sources are FIFA technical and full-time reports. The 2018 national-team event records are an adaptation of Wyscout data released by Pappalardo and Massucco under CC BY 4.0. Club appearances, substitutions and goals were transcribed from Liga MX and Liga de Expansión referee reports. [FIFA Training Centre](https://www.fifatrainingcentre.com/en/fifa-world-cup-2026/tournament-page--fifa-world-cup-2026.php), [Wyscout source collection](https://doi.org/10.6084/m9.figshare.c.4415000.v5), [club match manifest](liga/twins/club_reports.json)
+
 ## League analytics demonstrations
 
 1. **Pulso del partido.** Start at Pumas–Cruz Azul, minute 44. Open **Ver 3 victorias locales** to see every earlier home win from this two-goal deficit. Jump to the next goal at 46′, then 62′ and 84′. Search the archive by player, referee, club, venue or date. The CSV retains the match IDs and scores behind the selected frequency.

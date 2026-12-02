@@ -27,7 +27,7 @@
     commercial: ["Sponsorship scenarios","Select activations using pre-tournament data. Compare attendance and the price that would cover the operator’s costs."],
     archive: ["Venues and attendance","Explore events by venue and compare published attendance across 459 recent fixtures."]
   };
-  const routes = ["federacion","seleccion","derechos","pulse", "race", "performance", "commercial", "archive", "value", "evidence"];
+  const routes = ["federacion","seleccion","gemelos","derechos","pulse", "race", "performance", "commercial", "archive", "value", "evidence"];
   const esc = (v) =>
     String(v ?? "").replace(
       /[&<>"']/g,

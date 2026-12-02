@@ -7,6 +7,7 @@
       pages: [
         ['federacion', 'Visorías', 'Youth scouting'],
         ['seleccion', 'Selección nacional', 'National team'],
+        ['gemelos', 'Gemelos digitales', 'Player twins'],
         ['derechos', 'Derechos comerciales', 'Commercial rights'],
       ],
     },
